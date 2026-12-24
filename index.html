@@ -1,0 +1,2341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas Bao Chau</title>
+
+  <!-- Google Fonts: Font viết tay Giáng sinh cho tiêu đề & font mềm mại hỗ trợ tiếng Việt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       CÀI ĐẶT CƠ BẢN & BỐ CỤC TOÀN MÀN HÌNH (KHÔNG THANH CUỘN)
+       ========================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      background: #070d26;
+    }
+
+    /* Khung chính chứa toàn bộ bầu trời, làng tuyết và hiệu ứng */
+    .scene-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      /* Nền trời đêm xanh đậm chuyển tím ấm áp */
+      background:
+        radial-gradient(ellipse 85% 45% at 50% 85%, rgba(92, 52, 128, 0.45) 0%, rgba(25, 22, 68, 0) 70%),
+        linear-gradient(180deg, #060b24 0%, #0e1640 30%, #1d1b54 62%, #35215e 88%, #472968 100%);
+    }
+
+    /* Dải cực quang mờ ảo nhẹ nhàng tăng chiều sâu bầu trời */
+    .aurora {
+      position: absolute;
+      top: 4%;
+      left: -10%;
+      width: 120%;
+      height: 40%;
+      pointer-events: none;
+      opacity: 0.32;
+      filter: blur(32px);
+      background:
+        radial-gradient(ellipse 40% 50% at 28% 45%, rgba(72, 202, 228, 0.42), transparent 70%),
+        radial-gradient(ellipse 45% 45% at 72% 40%, rgba(168, 85, 247, 0.38), transparent 70%),
+        radial-gradient(ellipse 35% 35% at 52% 60%, rgba(52, 211, 153, 0.25), transparent 70%);
+      animation: auroraDrift 14s ease-in-out infinite alternate;
+      z-index: 1;
+    }
+
+    @keyframes auroraDrift {
+      0% { transform: translateX(-2%) scaleY(1); opacity: 0.26; }
+      50% { transform: translateX(2.5%) scaleY(1.08); opacity: 0.36; }
+      100% { transform: translateX(-1%) scaleY(0.96); opacity: 0.28; }
+    }
+
+    /* =========================================================
+       CÁC LỚP CANVAS & SVG
+       ========================================================= */
+    #sky-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Lớp ông già Noel cưỡi xe trượt tuyết bay ngang bầu trời */
+    #flying-sleigh-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 280px;
+      height: 112px;
+      pointer-events: none;
+      z-index: 6;
+      will-change: transform;
+      transform-origin: center center;
+    }
+
+    /* Cảnh chính: Đồi tuyết, nhà nhỏ, cây thông, ông già Noel, người tuyết, hộp quà */
+    #village-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      display: block;
+    }
+
+    /* Canvas tuyết rơi */
+    #snow-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* Canvas pháo giấy & bụi phép thuật */
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 45;
+    }
+
+    /* =========================================================
+       TIÊU ĐỀ "Merry Christmas Bao Chau"
+       ========================================================= */
+    .title-container {
+      position: absolute;
+      top: clamp(10px, 2.2vh, 26px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94vw, 960px);
+      text-align: center;
+      z-index: 30;
+      pointer-events: none;
+      padding: 0 8px;
+    }
+
+    .christmas-title {
+      font-family: 'Mountains of Christmas', 'Brush Script MT', cursive;
+      font-weight: 700;
+      font-size: clamp(1.9rem, 5.4vw, 4rem);
+      line-height: 1.15;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      column-gap: 0.28em;
+      row-gap: 0.05em;
+      filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.72))
+              drop-shadow(0 0 24px rgba(255, 166, 0, 0.45))
+              drop-shadow(0 3px 6px rgba(10, 8, 30, 0.85));
+    }
+
+    .title-word {
+      display: inline-flex;
+      white-space: nowrap;
+    }
+
+    .title-char {
+      display: inline-block;
+      color: #ffe875;
+      background: linear-gradient(180deg, #fffbe0 0%, #ffe066 42%, #f5b301 82%, #d97706 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      transform: translateY(-14px) scale(0.75);
+      animation:
+        charReveal 0.65s cubic-bezier(0.22, 1.25, 0.36, 1) forwards,
+        goldPulse 3.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes charReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(-14px) scale(0.72);
+        filter: brightness(1.8);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(2px) scale(1.06);
+        filter: brightness(1.3);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+      }
+    }
+
+    @keyframes goldPulse {
+      0% { filter: brightness(0.98); }
+      100% { filter: brightness(1.22); }
+    }
+
+    /* =========================================================
+       HIỆU ỨNG CHUYỂN ĐỘNG SVG (SAO, KHÓI, TUẦN LỘC, SANTA...)
+       ========================================================= */
+    .twinkle-star {
+      animation: starTwinkle var(--dur, 3s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.75); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+
+    .moon-glow {
+      animation: moonBreathe 5s ease-in-out infinite alternate;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes moonBreathe {
+      0% { opacity: 0.52; transform: scale(0.96); }
+      100% { opacity: 0.78; transform: scale(1.06); }
+    }
+
+    /* Khói ống khói bay lên nhẹ nhàng */
+    .smoke-puff {
+      animation: smokeRise var(--dur, 4.6s) ease-out infinite;
+      animation-delay: var(--delay, 0s);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes smokeRise {
+      0% { opacity: 0; transform: translate(0px, 0px) scale(0.45); }
+      20% { opacity: 0.45; }
+      70% { opacity: 0.22; }
+      100% { opacity: 0; transform: translate(14px, -42px) scale(1.7); }
+    }
+
+    /* Ánh đèn cửa sổ ấm áp rung nhẹ */
+    .window-glow {
+      animation: warmFlicker 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes warmFlicker {
+      0% { opacity: 0.86; }
+      50% { opacity: 1; }
+      100% { opacity: 0.92; }
+    }
+
+    /* Ngôi sao đỉnh cây thông phát sáng */
+    .tree-top-star {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: starShine 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes starShine {
+      0% { transform: scale(0.94) rotate(-3deg); filter: drop-shadow(0 0 8px #ffe066); }
+      100% { transform: scale(1.08) rotate(3deg); filter: drop-shadow(0 0 18px #fff3a1); }
+    }
+
+    /* Đèn nhấp nháy trên cây thông */
+    .tree-bulb {
+      transition: fill 0.35s ease;
+      animation: bulbBlink var(--blink-dur, 1.5s) ease-in-out infinite alternate;
+      animation-delay: var(--blink-delay, 0s);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .tree-bulb-halo {
+      transition: fill 0.35s ease;
+      animation: haloBlink var(--blink-dur, 1.5s) ease-in-out infinite alternate;
+      animation-delay: var(--blink-delay, 0s);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes bulbBlink {
+      0% { opacity: 0.48; transform: scale(0.84); }
+      100% { opacity: 1; transform: scale(1.16); }
+    }
+
+    @keyframes haloBlink {
+      0% { opacity: 0.15; transform: scale(0.75); }
+      100% { opacity: 0.72; transform: scale(1.3); }
+    }
+
+    /* Nhấn vào cây thông có phản hồi nhún nhẹ */
+    #christmas-tree-group {
+      cursor: pointer;
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      transition: filter 0.25s ease;
+    }
+
+    #christmas-tree-group:hover {
+      filter: brightness(1.06);
+    }
+
+    #christmas-tree-group.tree-pop {
+      animation: treeBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes treeBounce {
+      0% { transform: scale(1, 1); }
+      35% { transform: scale(1.035, 0.975); }
+      70% { transform: scale(0.99, 1.02); }
+      100% { transform: scale(1, 1); }
+    }
+
+    /* Ông già Noel đứng cạnh cây thông vẫy tay */
+    .santa-wave-arm {
+      transform-origin: 356px 576px;
+      animation: santaWave 1.6s ease-in-out infinite;
+    }
+
+    @keyframes santaWave {
+      0%, 100% { transform: rotate(-10deg); }
+      50% { transform: rotate(18deg); }
+    }
+
+    .santa-standing-body {
+      transform-origin: 332px 665px;
+      animation: gentleSway 3.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes gentleSway {
+      0% { transform: rotate(-1.2deg); }
+      100% { transform: rotate(1.2deg); }
+    }
+
+    /* Người tuyết đung đưa dễ thương */
+    .snowman-group {
+      transform-origin: 672px 668px;
+      animation: snowmanBob 3.1s ease-in-out infinite alternate;
+    }
+
+    @keyframes snowmanBob {
+      0% { transform: rotate(-1.8deg) translateY(0px); }
+      100% { transform: rotate(1.8deg) translateY(-2px); }
+    }
+
+    .snowman-scarf-tail {
+      transform-origin: 658px 594px;
+      animation: scarfFlutter 2.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes scarfFlutter {
+      0% { transform: rotate(-4deg); }
+      100% { transform: rotate(9deg); }
+    }
+
+    /* Chân tuần lộc phi nước đại trên bầu trời */
+    .reindeer-legs-front {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: legGallopFront 0.55s ease-in-out infinite alternate;
+    }
+
+    .reindeer-legs-back {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: legGallopBack 0.55s ease-in-out infinite alternate;
+    }
+
+    @keyframes legGallopFront {
+      0% { transform: rotate(-20deg); }
+      100% { transform: rotate(22deg); }
+    }
+
+    @keyframes legGallopBack {
+      0% { transform: rotate(22deg); }
+      100% { transform: rotate(-18deg); }
+    }
+
+    .sleigh-santa-wave {
+      transform-box: fill-box;
+      transform-origin: bottom left;
+      animation: sleighWave 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes sleighWave {
+      0% { transform: rotate(-12deg); }
+      100% { transform: rotate(16deg); }
+    }
+
+    /* Hộp quà tương tác dưới gốc cây */
+    #gifts-group {
+      cursor: pointer;
+    }
+
+    .hero-gift {
+      transform-origin: 500px 675px;
+      animation: giftInvite 2.8s ease-in-out infinite;
+    }
+
+    .hero-gift.is-open {
+      animation: none;
+    }
+
+    @keyframes giftInvite {
+      0%, 72%, 100% { transform: scale(1) rotate(0deg); }
+      78% { transform: scale(1.04, 0.96) rotate(-2.5deg); }
+      84% { transform: scale(0.98, 1.04) rotate(2.5deg); }
+      90% { transform: scale(1.02, 0.98) rotate(-1.2deg); }
+    }
+
+    #hero-gift-lid {
+      transform-origin: 465px 632px;
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .hero-gift.is-open #hero-gift-lid {
+      transform: translate(-10px, -24px) rotate(-38deg);
+    }
+
+    #gift-inner-glow {
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .hero-gift.is-open #gift-inner-glow {
+      opacity: 1;
+    }
+
+    /* =========================================================
+       THANH ĐIỀU KHIỂN NHẠC & GỢI Ý TƯƠNG TÁC
+       ========================================================= */
+    .controls-bar {
+      position: fixed;
+      bottom: clamp(12px, 2.2vh, 22px);
+      right: clamp(12px, 2.2vw, 24px);
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .music-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 226, 138, 0.55);
+      background: rgba(16, 22, 58, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff6d6;
+      font-family: 'Quicksand', sans-serif;
+      font-size: clamp(0.82rem, 1.8vw, 0.94rem);
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .music-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(34, 42, 95, 0.85);
+      border-color: rgba(255, 215, 0, 0.9);
+      box-shadow: 0 8px 24px rgba(255, 196, 0, 0.26);
+    }
+
+    .music-btn:active {
+      transform: scale(0.95);
+    }
+
+    .music-btn.playing {
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.88), rgba(153, 27, 27, 0.92));
+      border-color: #ffd966;
+      box-shadow: 0 0 18px rgba(255, 200, 60, 0.42);
+    }
+
+    .music-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .music-btn.playing .music-icon {
+      animation: noteBounce 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes noteBounce {
+      0% { transform: scale(1) rotate(-6deg); }
+      100% { transform: scale(1.16) rotate(8deg); }
+    }
+
+    /* Gợi ý nhỏ xinh ở góc dưới bên trái */
+    .hint-badge {
+      position: fixed;
+      bottom: clamp(12px, 2.2vh, 22px);
+      left: clamp(12px, 2.2vw, 24px);
+      z-index: 35;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(16, 22, 58, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #e6ecff;
+      font-size: clamp(0.72rem, 1.6vw, 0.85rem);
+      font-weight: 600;
+      pointer-events: none;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      transition: opacity 0.4s ease;
+    }
+
+    /* Thông báo nhỏ khi đổi màu đèn cây thông */
+    .toast-pill {
+      position: fixed;
+      top: clamp(78px, 12vh, 118px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 40;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(20, 24, 62, 0.82);
+      border: 1px solid rgba(255, 217, 102, 0.65);
+      color: #ffefc2;
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+      opacity: 0;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .toast-pill.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================
+       THẺ LỜI CHÚC KHI MỞ HỘP QUÀ
+       ========================================================= */
+    .wish-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(6, 10, 32, 0.58);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .wish-overlay.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .wish-card {
+      position: relative;
+      width: min(92vw, 460px);
+      padding: clamp(24px, 4.5vw, 34px) clamp(20px, 4vw, 30px);
+      border-radius: 26px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 224, 115, 0.18), transparent 62%),
+        linear-gradient(160deg, #1b2255 0%, #2b1a4e 55%, #4a1936 100%);
+      border: 2px solid rgba(255, 216, 107, 0.72);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        0 0 36px rgba(255, 196, 60, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transform: scale(0.76) translateY(24px);
+      transition: transform 0.45s cubic-bezier(0.22, 1.32, 0.36, 1);
+    }
+
+    .wish-overlay.visible .wish-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .wish-ornament {
+      width: 64px;
+      height: 44px;
+      margin: 0 auto 10px;
+      display: block;
+    }
+
+    .wish-heading {
+      font-family: 'Mountains of Christmas', cursive;
+      font-size: clamp(1.7rem, 5vw, 2.25rem);
+      color: #ffe27a;
+      text-shadow: 0 0 14px rgba(255, 200, 40, 0.55);
+      margin-bottom: 14px;
+    }
+
+    .wish-message {
+      font-size: clamp(1.02rem, 2.8vw, 1.22rem);
+      line-height: 1.65;
+      font-weight: 600;
+      color: #fff8ea;
+      margin-bottom: 22px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .wish-close-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 26px;
+      border-radius: 999px;
+      border: 1.5px solid #ffe27a;
+      background: linear-gradient(135deg, #d92626 0%, #a81422 100%);
+      color: #fff9e6;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(217, 38, 38, 0.45);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .wish-close-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+    }
+
+    .wish-close-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Tinh chỉnh cho màn hình điện thoại nhỏ */
+    @media (max-width: 560px) {
+      .hint-badge {
+        padding: 7px 11px;
+        max-width: 54vw;
+      }
+      .music-btn {
+        padding: 9px 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene-wrapper" id="scene-wrapper">
+    <!-- Dải ánh sáng cực quang dịu nhẹ -->
+    <div class="aurora" aria-hidden="true"></div>
+
+    <!-- Lớp bầu trời: Mặt trăng và các ngôi sao nhấp nháy -->
+    <svg id="sky-layer" aria-hidden="true"></svg>
+
+    <!-- Ông già Noel ngồi xe trượt tuyết do 2 tuần lộc kéo bay ngang bầu trời -->
+    <div id="flying-sleigh-wrapper" aria-hidden="true">
+      <svg viewBox="0 0 320 128" width="100%" height="100%" overflow="visible">
+        <defs>
+          <linearGradient id="sleighRed" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e63946" />
+            <stop offset="100%" stop-color="#9e121b" />
+          </linearGradient>
+          <linearGradient id="sleighGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff0a6" />
+            <stop offset="50%" stop-color="#f6bd20" />
+            <stop offset="100%" stop-color="#c98200" />
+          </linearGradient>
+          <linearGradient id="deerBrown1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#b27442" />
+            <stop offset="100%" stop-color="#7c4b24" />
+          </linearGradient>
+          <linearGradient id="deerBrown2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#9c6234" />
+            <stop offset="100%" stop-color="#693d1c" />
+          </linearGradient>
+          <radialGradient id="rudolphGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff3b5c" stop-opacity="1" />
+            <stop offset="45%" stop-color="#ff2e4c" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#ff2e4c" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <!-- Dây cương vàng nối từ tay ông già Noel đến 2 chú tuần lộc -->
+        <path d="M 108 55 Q 155 68 206 58" fill="none" stroke="#ffd866" stroke-width="1.8" stroke-linecap="round" opacity="0.9" />
+        <path d="M 108 55 Q 185 78 272 52" fill="none" stroke="#ffe58f" stroke-width="1.8" stroke-linecap="round" opacity="0.95" />
+
+        <!-- TUẦN LỘC PHÍA SAU (chạy song song phía trong) -->
+        <g transform="translate(154, 24) scale(0.92)">
+          <!-- Chân sau phi nước đại -->
+          <g class="reindeer-legs-back">
+            <path d="M 22 46 L 10 62 L 6 60" fill="none" stroke="#693d1c" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 27 46 L 20 65 L 15 64" fill="none" stroke="#7d4a23" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+          <!-- Chân trước phi nước đại -->
+          <g class="reindeer-legs-front">
+            <path d="M 46 44 L 60 56 L 65 52" fill="none" stroke="#693d1c" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 50 43 L 66 50 L 71 45" fill="none" stroke="#7d4a23" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+          <!-- Đuôi nhỏ màu kem -->
+          <ellipse cx="14" cy="36" rx="4.5" ry="2.8" fill="#f3dfc1" transform="rotate(-25 14 36)" />
+          <!-- Thân tuần lộc -->
+          <ellipse cx="35" cy="39" rx="20" ry="10.5" fill="url(#deerBrown2)" />
+          <ellipse cx="38" cy="43" rx="13" ry="5" fill="#d9b28a" opacity="0.65" />
+          <!-- Cổ và đầu -->
+          <path d="M 47 35 Q 53 24 58 21 L 64 25 Q 58 34 53 41 Z" fill="url(#deerBrown2)" />
+          <ellipse cx="64" cy="22" rx="9" ry="5.6" fill="url(#deerBrown2)" transform="rotate(8 64 22)" />
+          <!-- Tai -->
+          <ellipse cx="56" cy="17" rx="4.2" ry="2.2" fill="#7d4a23" transform="rotate(-35 56 17)" />
+          <!-- Gạc tuần lộc phân nhánh rõ nét -->
+          <path d="M 58 17 L 54 6 M 55 11 L 49 9 M 56 9 L 60 4 M 61 17 L 64 6 M 63 11 L 69 9" fill="none" stroke="#4f2d14" stroke-width="2.1" stroke-linecap="round" />
+          <!-- Mắt & mũi -->
+          <circle cx="65" cy="20.5" r="1.4" fill="#1a120b" />
+          <circle cx="72.5" cy="23.5" r="2.2" fill="#3a2110" />
+          <!-- Vòng cổ đỏ & lục lạc -->
+          <path d="M 49 32 Q 55 34 57 38" fill="none" stroke="#d62828" stroke-width="3.2" stroke-linecap="round" />
+          <circle cx="56.5" cy="38.5" r="2.4" fill="#ffd700" />
+        </g>
+
+        <!-- TUẦN LỘC DẪN ĐẦU (RUDOLPH MŨI ĐỎ PHÁT SÁNG) -->
+        <g transform="translate(222, 18)">
+          <!-- Chân sau -->
+          <g class="reindeer-legs-back">
+            <path d="M 22 46 L 8 63 L 3 61" fill="none" stroke="#7c4b24" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 28 46 L 19 67 L 13 66" fill="none" stroke="#945b2f" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+          <!-- Chân trước -->
+          <g class="reindeer-legs-front">
+            <path d="M 48 44 L 64 56 L 70 52" fill="none" stroke="#7c4b24" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 52 43 L 69 49 L 74 43" fill="none" stroke="#945b2f" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+          <!-- Đuôi -->
+          <ellipse cx="13" cy="36" rx="4.8" ry="3" fill="#fff1d6" transform="rotate(-25 13 36)" />
+          <!-- Thân -->
+          <ellipse cx="36" cy="39" rx="21" ry="11" fill="url(#deerBrown1)" />
+          <ellipse cx="39" cy="43.5" rx="13.5" ry="5.2" fill="#ebd0b0" opacity="0.72" />
+          <!-- Cổ và đầu -->
+          <path d="M 48 35 Q 55 23 60 20 L 66 25 Q 60 34 54 41 Z" fill="url(#deerBrown1)" />
+          <ellipse cx="66" cy="22" rx="9.5" ry="5.8" fill="url(#deerBrown1)" transform="rotate(6 66 22)" />
+          <!-- Tai -->
+          <ellipse cx="57.5" cy="16.5" rx="4.5" ry="2.3" fill="#8f582c" transform="rotate(-35 57.5 16.5)" />
+          <!-- Gạc tuần lộc lớn rõ dáng -->
+          <path d="M 60 16 L 56 4 M 57 10 L 50 8 M 58 7 L 62 2 M 63 16 L 67 4 M 65 10 L 72 8 M 66 6 L 69 2" fill="none" stroke="#593317" stroke-width="2.2" stroke-linecap="round" />
+          <!-- Mắt có ánh sáng -->
+          <circle cx="66.5" cy="20.5" r="1.6" fill="#1a120b" />
+          <circle cx="67.1" cy="20" r="0.55" fill="#ffffff" />
+          <!-- Mũi đỏ Rudolph phát sáng rực rỡ -->
+          <circle cx="76" cy="23.5" r="8.5" fill="url(#rudolphGlow)" />
+          <circle cx="75.5" cy="23.5" r="2.9" fill="#ff2a4b" />
+          <circle cx="76.3" cy="22.6" r="0.9" fill="#ffc2cc" />
+          <!-- Vòng cổ đỏ & chuông vàng -->
+          <path d="M 50 32 Q 56 34 59 38" fill="none" stroke="#e63946" stroke-width="3.6" stroke-linecap="round" />
+          <circle cx="58.5" cy="39" r="2.7" fill="#ffd700" />
+        </g>
+
+        <!-- XE TRƯỢT TUYẾT & ÔNG GIÀ NOEL -->
+        <g transform="translate(8, 22)">
+          <!-- Bao tải quà lớn phía sau xe -->
+          <path d="M 18 46 Q 10 26 26 20 Q 44 16 50 36 L 50 52 L 18 52 Z" fill="#a67243" />
+          <path d="M 22 23 Q 33 26 42 22" fill="none" stroke="#7c4e26" stroke-width="2" />
+          <!-- Hộp quà nhỏ nhô ra từ bao -->
+          <rect x="20" y="13" width="12" height="11" rx="2" fill="#2a9d8f" transform="rotate(-14 26 18)" />
+          <rect x="24.5" y="13" width="2.6" height="11" fill="#ffd166" transform="rotate(-14 26 18)" />
+          <rect x="33" y="11" width="11" height="11" rx="2" fill="#e76f51" transform="rotate(10 38 16)" />
+          <rect x="37" y="11" width="2.4" height="11" fill="#fff3b0" transform="rotate(10 38 16)" />
+
+          <!-- Ông già Noel ngồi trên xe -->
+          <g transform="translate(52, 10)">
+            <!-- Thân áo đỏ -->
+            <path d="M 6 38 Q 6 20 20 19 Q 34 20 34 38 Z" fill="#d62828" />
+            <!-- Đai lưng đen & khóa vàng -->
+            <rect x="7" y="31" width="26" height="4.5" rx="1.5" fill="#1d1e2c" />
+            <rect x="17" y="30.5" width="6" height="5.5" rx="1" fill="none" stroke="#ffd166" stroke-width="1.6" />
+            <!-- Tay cầm dây cương -->
+            <path d="M 28 24 L 44 24" stroke="#d62828" stroke-width="6.5" stroke-linecap="round" />
+            <circle cx="46" cy="24" r="3.4" fill="#1d1e2c" />
+            <!-- Tay vẫy chào -->
+            <g class="sleigh-santa-wave">
+              <path d="M 12 24 L 2 10" stroke="#d62828" stroke-width="6" stroke-linecap="round" />
+              <circle cx="1" cy="9" r="3.2" fill="#ffffff" />
+            </g>
+            <!-- Đầu & gương mặt -->
+            <circle cx="21" cy="13" r="8.2" fill="#ffd3b6" />
+            <!-- Má hồng & mắt -->
+            <circle cx="25" cy="14" r="1.9" fill="#ff8fa3" opacity="0.7" />
+            <circle cx="25.5" cy="11.3" r="1.3" fill="#1f1f2e" />
+            <circle cx="28.3" cy="13.2" r="1.6" fill="#ff758f" />
+            <!-- Bộ râu trắng bồng bềnh -->
+            <path d="M 14 14 Q 14 25 22 25 Q 30 24 29 15 Q 25 17 21 16 Q 17 17 14 14 Z" fill="#ffffff" />
+            <!-- Mũ ông già Noel bay nhẹ về sau -->
+            <path d="M 12 10 Q 17 -3 27 8 Z" fill="#d62828" />
+            <path d="M 13 6 Q 5 3 2 10" fill="none" stroke="#d62828" stroke-width="4.5" stroke-linecap="round" />
+            <rect x="11.5" y="7.5" width="18" height="4.2" rx="2.1" fill="#ffffff" />
+            <circle cx="1" cy="10.5" r="3.2" fill="#ffffff" />
+          </g>
+
+          <!-- Thanh trượt vàng cong phía dưới xe -->
+          <path d="M 6 70 L 106 70 Q 124 70 124 54 Q 124 46 116 48" fill="none" stroke="url(#sleighGold)" stroke-width="4.2" stroke-linecap="round" />
+          <line x1="28" y1="56" x2="24" y2="70" stroke="url(#sleighGold)" stroke-width="3.2" />
+          <line x1="88" y1="56" x2="92" y2="70" stroke="url(#sleighGold)" stroke-width="3.2" />
+
+          <!-- Thân xe trượt tuyết đỏ viền vàng -->
+          <path d="M 10 38 Q 14 58 28 60 L 96 60 Q 112 60 116 40 Q 108 42 102 48 Q 90 50 74 44 Q 54 40 34 46 Q 20 48 10 38 Z" fill="url(#sleighRed)" stroke="url(#sleighGold)" stroke-width="2.4" stroke-linejoin="round" />
+          <!-- Hoa văn uốn lượn trang trí thân xe -->
+          <path d="M 28 53 Q 46 47 64 53 T 98 51" fill="none" stroke="#ffe58f" stroke-width="2" stroke-linecap="round" opacity="0.88" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- =========================================================
+         TIÊU ĐỀ PHÍA TRÊN GIỮA MÀN HÌNH
+         ========================================================= -->
+    <header class="title-container" id="title-header">
+      <h1 class="christmas-title" id="animated-title" aria-label="Merry Christmas Bao Chau"></h1>
+    </header>
+
+    <!-- Thông báo chế độ đèn cây thông -->
+    <div class="toast-pill" id="light-toast" role="status" aria-live="polite"></div>
+
+    <!-- =========================================================
+         CẢNH NGÔI LÀNG TUYẾT CHÍNH (SVG ĐÁP ỨNG MỌI MÀN HÌNH)
+         ========================================================= -->
+    <svg id="village-svg" viewBox="0 0 1000 740" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Đêm Noel trong ngôi làng tuyết với cây thông lớn, những ngôi nhà nhỏ sáng đèn, ông già Noel vẫy tay và người tuyết">
+      <defs>
+        <!-- Gradient đồi tuyết nhiều lớp -->
+        <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#c3d4f2" />
+          <stop offset="100%" stop-color="#8da6d6" />
+        </linearGradient>
+        <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e3eeff" />
+          <stop offset="100%" stop-color="#b5c9eb" />
+        </linearGradient>
+        <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f7faff" />
+          <stop offset="55%" stop-color="#dde9fc" />
+          <stop offset="100%" stop-color="#bdd2f2" />
+        </linearGradient>
+
+        <!-- Gradient ánh sáng cửa sổ nhà -->
+        <radialGradient id="windowLight" cx="50%" cy="50%" r="55%">
+          <stop offset="0%" stop-color="#fff8c4" />
+          <stop offset="60%" stop-color="#ffd154" />
+          <stop offset="100%" stop-color="#f59e0b" />
+        </radialGradient>
+        <radialGradient id="windowSpill" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffd166" stop-opacity="0.48" />
+          <stop offset="100%" stop-color="#ffd166" stop-opacity="0" />
+        </radialGradient>
+
+        <!-- Gradient tán cây thông -->
+        <linearGradient id="pineTier1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#229954" />
+          <stop offset="100%" stop-color="#0e522d" />
+        </linearGradient>
+        <linearGradient id="pineTier2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#28ad60" />
+          <stop offset="100%" stop-color="#115e34" />
+        </linearGradient>
+        <linearGradient id="pineTier3" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2ec06b" />
+          <stop offset="100%" stop-color="#146c3c" />
+        </linearGradient>
+
+        <!-- Gradient ngôi sao đỉnh cây thông -->
+        <radialGradient id="starHalo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff7b8" stop-opacity="0.95" />
+          <stop offset="45%" stop-color="#ffd000" stop-opacity="0.38" />
+          <stop offset="100%" stop-color="#ffaa00" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="starGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fffce0" />
+          <stop offset="50%" stop-color="#ffd700" />
+          <stop offset="100%" stop-color="#f59e0b" />
+        </linearGradient>
+
+        <!-- Gradient thân tuyết 3D mềm mại -->
+        <radialGradient id="snowBallGrad" cx="38%" cy="32%" r="68%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="68%" stop-color="#eaf2ff" />
+          <stop offset="100%" stop-color="#bfd5f5" />
+        </radialGradient>
+
+        <!-- Gradient áo đỏ ông già Noel -->
+        <linearGradient id="santaCoat" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ee3434" />
+          <stop offset="100%" stop-color="#a8131d" />
+        </linearGradient>
+
+        <!-- Gradient ánh sáng từ hộp quà khi mở -->
+        <radialGradient id="giftMagicGlow" cx="50%" cy="85%" r="60%">
+          <stop offset="0%" stop-color="#fff8c4" stop-opacity="0.95" />
+          <stop offset="50%" stop-color="#ffd04d" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#ffaa00" stop-opacity="0" />
+        </radialGradient>
+
+        <!-- Gradient hộp quà -->
+        <linearGradient id="giftRed" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e63946" />
+          <stop offset="100%" stop-color="#a41623" />
+        </linearGradient>
+        <linearGradient id="giftBlue" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3b82f6" />
+          <stop offset="100%" stop-color="#1d4ed8" />
+        </linearGradient>
+        <linearGradient id="giftGreen" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#10b981" />
+          <stop offset="100%" stop-color="#047857" />
+        </linearGradient>
+        <linearGradient id="ribbonGold" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#fde047" />
+          <stop offset="50%" stop-color="#facc15" />
+          <stop offset="100%" stop-color="#eab308" />
+        </linearGradient>
+      </defs>
+
+      <!-- =====================================================
+           LỚP 1: ĐỒI TUYẾT XA & HÀNG THÔNG PHỦ TUYẾT MỜ
+           (Mở rộng từ -900 đến 1900 để không bao giờ hở viền)
+           ===================================================== -->
+      <path d="M -900 570 Q -400 470 80 545 T 620 535 T 1180 545 T 1900 560 L 1900 1200 L -900 1200 Z" fill="url(#hillBack)" />
+
+      <!-- Cụm thông nhỏ phía xa tạo chiều sâu -->
+      <g opacity="0.88">
+        <g transform="translate(22, 495) scale(0.55)">
+          <polygon points="0,0 -26,56 26,56" fill="#184e45" />
+          <polygon points="0,24 -32,82 32,82" fill="#123d37" />
+          <path d="M 0,0 L -11,24 Q 0,18 11,24 Z" fill="#e6f0ff" />
+        </g>
+        <g transform="translate(305, 488) scale(0.46)">
+          <polygon points="0,0 -26,56 26,56" fill="#194f47" />
+          <polygon points="0,24 -32,82 32,82" fill="#123d37" />
+          <path d="M 0,0 L -11,24 Q 0,18 11,24 Z" fill="#e6f0ff" />
+        </g>
+        <g transform="translate(340, 502) scale(0.38)">
+          <polygon points="0,0 -26,56 26,56" fill="#1d5b50" />
+          <polygon points="0,24 -32,82 32,82" fill="#15473e" />
+          <path d="M 0,0 L -11,24 Q 0,18 11,24 Z" fill="#e6f0ff" />
+        </g>
+        <g transform="translate(690, 490) scale(0.45)">
+          <polygon points="0,0 -26,56 26,56" fill="#184e45" />
+          <polygon points="0,24 -32,82 32,82" fill="#123d37" />
+          <path d="M 0,0 L -11,24 Q 0,18 11,24 Z" fill="#e6f0ff" />
+        </g>
+        <g transform="translate(970, 496) scale(0.56)">
+          <polygon points="0,0 -26,56 26,56" fill="#184e45" />
+          <polygon points="0,24 -32,82 32,82" fill="#123d37" />
+          <path d="M 0,0 L -11,24 Q 0,18 11,24 Z" fill="#e6f0ff" />
+        </g>
+      </g>
+
+      <!-- =====================================================
+           LỚP 2: ĐỒI TUYẾT GIỮA & NHỮNG NGÔI NHÀ NHỎ ẤM ÁP
+           ===================================================== -->
+      <path d="M -900 600 Q -320 530 160 572 T 860 568 T 1900 605 L 1900 1200 L -900 1200 Z" fill="url(#hillMid)" />
+
+      <!-- NGÔI NHÀ 1 (Trái ngoài - hiển thị rộng trên desktop/tablet) -->
+      <g transform="translate(48, 514)">
+        <!-- Khói ống khói -->
+        <circle class="smoke-puff" style="--dur:4.4s; --delay:0s" cx="78" cy="-8" r="6" fill="#eef4ff" />
+        <circle class="smoke-puff" style="--dur:4.4s; --delay:1.5s" cx="80" cy="-10" r="5" fill="#eef4ff" />
+        <circle class="smoke-puff" style="--dur:4.4s; --delay:3s" cx="77" cy="-9" r="5.5" fill="#eef4ff" />
+        <!-- Ống khói -->
+        <rect x="70" y="-4" width="15" height="28" rx="2" fill="#8c3b34" />
+        <rect x="68" y="-6" width="19" height="5" rx="2.5" fill="#f4f8ff" />
+        <!-- Ánh sáng vàng hắt ra tuyết -->
+        <ellipse class="window-glow" cx="50" cy="64" rx="46" ry="22" fill="url(#windowSpill)" />
+        <!-- Thân nhà -->
+        <rect x="12" y="28" width="76" height="52" rx="3" fill="#c96f4b" />
+        <!-- Cửa gỗ -->
+        <rect x="24" y="49" width="18" height="31" rx="8" ry="8" fill="#5e3023" />
+        <circle cx="38" cy="65" r="1.8" fill="#ffd166" />
+        <!-- Cửa sổ sáng đèn vàng -->
+        <rect class="window-glow" x="52" y="45" width="24" height="20" rx="3" fill="url(#windowLight)" stroke="#6b341f" stroke-width="2.2" />
+        <line x1="64" y1="45" x2="64" y2="65" stroke="#6b341f" stroke-width="1.8" />
+        <line x1="52" y1="55" x2="76" y2="55" stroke="#6b341f" stroke-width="1.8" />
+        <!-- Mái nhà phủ tuyết dày -->
+        <polygon points="2,32 50,-4 98,32" fill="#7a2034" />
+        <path d="M -2,32 Q 12,24 22,31 Q 36,24 50,-7 Q 64,24 78,31 Q 88,24 102,32 Q 94,38 82,34 Q 68,38 50,8 Q 32,38 18,34 Q 6,38 -2,32 Z" fill="#f7faff" />
+      </g>
+
+      <!-- NGÔI NHÀ 2 (Trái trong - luôn thấy rõ trên cả điện thoại) -->
+      <g transform="translate(182, 502)">
+        <circle class="smoke-puff" style="--dur:4.8s; --delay:0.4s" cx="26" cy="-6" r="6" fill="#eef4ff" />
+        <circle class="smoke-puff" style="--dur:4.8s; --delay:2.0s" cx="28" cy="-8" r="5.5" fill="#eef4ff" />
+        <circle class="smoke-puff" style="--dur:4.8s; --delay:3.5s" cx="25" cy="-7" r="5" fill="#eef4ff" />
+        <!-- Ống khói -->
+        <rect x="18" y="-2" width="16" height="30" rx="2" fill="#7c352f" />
+        <rect x="16" y="-5" width="20" height="5" rx="2.5" fill="#ffffff" />
+        <!-- Ánh đèn hắt lên tuyết -->
+        <ellipse class="window-glow" cx="56" cy="70" rx="54" ry="26" fill="url(#windowSpill)" />
+        <!-- Thân nhà -->
+        <rect x="10" y="30" width="90" height="56" rx="4" fill="#d98a5f" />
+        <!-- Cửa gỗ có vòng nguyệt quế nhỏ -->
+        <rect x="44" y="54" width="20" height="32" rx="9" ry="9" fill="#5e3023" />
+        <circle cx="54" cy="65" r="4.5" fill="none" stroke="#1b7a43" stroke-width="2.4" />
+        <circle cx="54" cy="61" r="1.3" fill="#e63946" />
+        <!-- Hai cửa sổ sáng đèn vàng ấm -->
+        <rect class="window-glow" x="18" y="48" width="20" height="19" rx="3" fill="url(#windowLight)" stroke="#6e3621" stroke-width="2" />
+        <line x1="28" y1="48" x2="28" y2="67" stroke="#6e3621" stroke-width="1.6" />
+        <line x1="18" y1="57.5" x2="38" y2="57.5" stroke="#6e3621" stroke-width="1.6" />
+
+        <rect class="window-glow" x="70" y="48" width="20" height="19" rx="3" fill="url(#windowLight)" stroke="#6e3621" stroke-width="2" />
+        <line x1="80" y1="48" x2="80" y2="67" stroke="#6e3621" stroke-width="1.6" />
+        <line x1="70" y1="57.5" x2="90" y2="57.5" stroke="#6e3621" stroke-width="1.6" />
+        <!-- Cửa sổ tròn gác mái -->
+        <circle class="window-glow" cx="55" cy="22" r="7" fill="url(#windowLight)" stroke="#6e3621" stroke-width="2" />
+        <!-- Mái nhà tuyết -->
+        <polygon points="0,34 55,-8 110,34" fill="#8b2635" />
+        <path d="M -3,34 Q 10,27 24,33 Q 40,18 55,-11 Q 70,18 86,33 Q 100,27 113,34 Q 104,40 90,36 Q 74,39 55,4 Q 36,39 20,36 Q 6,40 -3,34 Z" fill="#ffffff" />
+      </g>
+
+      <!-- NGÔI NHÀ 3 (Phải trong - luôn thấy rõ trên cả điện thoại) -->
+      <g transform="translate(722, 504)">
+        <circle class="smoke-puff" style="--dur:4.6s; --delay:0.8s" cx="76" cy="-7" r="6" fill="#eef4ff" />
+        <circle class="smoke-puff" style="--dur:4.6s; --delay:2.3s" cx="78" cy="-9" r="5.5" fill="#eef4ff" />
+        <circle class="smoke-puff" style="--dur:4.6s; --delay:3.8s" cx="75" cy="-8" r="5" fill="#eef4ff" />
+        <!-- Ống khói -->
+        <rect x="68" y="-3" width="15" height="29" rx="2" fill="#803731" />
+        <rect x="66" y="-6" width="19" height="5" rx="2.5" fill="#ffffff" />
+        <!-- Hắt sáng vàng -->
+        <ellipse class="window-glow" cx="52" cy="68" rx="52" ry="24" fill="url(#windowSpill)" />
+        <!-- Thân nhà -->
+        <rect x="10" y="30" width="84" height="54" rx="4" fill="#c77b58" />
+        <!-- Cửa ra vào -->
+        <rect x="60" y="52" width="19" height="32" rx="8" ry="8" fill="#592e21" />
+        <circle cx="64.5" cy="68" r="1.7" fill="#ffd166" />
+        <!-- Cửa sổ ấm áp -->
+        <rect class="window-glow" x="20" y="47" width="28" height="21" rx="3" fill="url(#windowLight)" stroke="#61301e" stroke-width="2.2" />
+        <line x1="34" y1="47" x2="34" y2="68" stroke="#61301e" stroke-width="1.8" />
+        <line x1="20" y1="57.5" x2="48" y2="57.5" stroke="#61301e" stroke-width="1.8" />
+        <!-- Mái nhà tuyết -->
+        <polygon points="0,33 52,-7 104,33" fill="#215e52" />
+        <path d="M -3,33 Q 11,26 24,32 Q 38,16 52,-10 Q 66,16 80,32 Q 93,26 107,33 Q 98,39 84,35 Q 68,38 52,5 Q 36,38 20,35 Q 6,39 -3,33 Z" fill="#ffffff" />
+      </g>
+
+      <!-- NGÔI NHÀ 4 (Phải ngoài - hiển thị trên desktop/tablet) -->
+      <g transform="translate(866, 518)">
+        <circle class="smoke-puff" style="--dur:5s; --delay:1.1s" cx="24" cy="-6" r="5.5" fill="#eef4ff" />
+        <circle class="smoke-puff" style="--dur:5s; --delay:2.8s" cx="26" cy="-8" r="5" fill="#eef4ff" />
+        <rect x="17" y="-2" width="14" height="26" rx="2" fill="#823b32" />
+        <rect x="15" y="-5" width="18" height="5" rx="2.5" fill="#f7faff" />
+        <ellipse class="window-glow" cx="46" cy="62" rx="44" ry="20" fill="url(#windowSpill)" />
+        <rect x="10" y="26" width="72" height="48" rx="3" fill="#d48c60" />
+        <rect x="48" y="46" width="17" height="28" rx="7" ry="7" fill="#5e3023" />
+        <rect class="window-glow" x="19" y="42" width="21" height="18" rx="3" fill="url(#windowLight)" stroke="#63321f" stroke-width="2" />
+        <line x1="29.5" y1="42" x2="29.5" y2="60" stroke="#63321f" stroke-width="1.6" />
+        <line x1="19" y1="51" x2="40" y2="51" stroke="#63321f" stroke-width="1.6" />
+        <polygon points="1,29 46,-5 91,29" fill="#872536" />
+        <path d="M -2,29 Q 12,22 24,28 Q 36,15 46,-8 Q 56,15 68,28 Q 80,22 94,29 Q 86,35 74,31 Q 60,34 46,6 Q 32,34 18,31 Q 6,35 -2,29 Z" fill="#ffffff" />
+      </g>
+
+      <!-- =====================================================
+           LỚP 3: ĐỒI TUYẾT TIỀN CẢNH
+           ===================================================== -->
+      <path d="M -900 635 Q -200 578 500 612 T 1900 632 L 1900 1200 L -900 1200 Z" fill="url(#hillFront)" />
+
+      <!-- Đèn đường cổ điển ấm áp bên làng -->
+      <g transform="translate(274, 574)">
+        <rect x="-2.5" y="0" width="5" height="58" rx="2" fill="#2c3553" />
+        <rect x="-7" y="54" width="14" height="5" rx="2.5" fill="#2c3553" />
+        <circle cx="0" cy="-2" r="24" fill="url(#windowSpill)" class="window-glow" />
+        <polygon points="-7,-9 7,-9 5,4 -5,4" fill="url(#windowLight)" stroke="#2c3553" stroke-width="2" />
+        <polygon points="-10,-9 10,-9 0,-18" fill="#2c3553" />
+        <path d="M -8,-10 Q 0,-18 8,-10" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+      </g>
+
+      <g transform="translate(744, 576)">
+        <rect x="-2.5" y="0" width="5" height="56" rx="2" fill="#2c3553" />
+        <rect x="-7" y="52" width="14" height="5" rx="2.5" fill="#2c3553" />
+        <circle cx="0" cy="-2" r="24" fill="url(#windowSpill)" class="window-glow" />
+        <polygon points="-7,-9 7,-9 5,4 -5,4" fill="url(#windowLight)" stroke="#2c3553" stroke-width="2" />
+        <polygon points="-10,-9 10,-9 0,-18" fill="#2c3553" />
+        <path d="M -8,-10 Q 0,-18 8,-10" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+      </g>
+
+      <!-- =====================================================
+           LỚP 4: CÂY THÔNG LỚN NHIỀU TẦNG Ở GIỮA MÀN HÌNH
+           (Bấm vào để đổi màu đèn!)
+           ===================================================== -->
+      <g id="christmas-tree-group" role="button" tabindex="0" aria-label="Cây thông Noel - bấm để đổi màu đèn">
+        <!-- Bóng đổ mềm dưới gốc cây -->
+        <ellipse cx="500" cy="662" rx="132" ry="22" fill="#9fb9e3" opacity="0.58" />
+
+        <!-- Thân cây gỗ -->
+        <rect x="478" y="598" width="44" height="64" rx="6" fill="#6b3e26" />
+        <rect x="498" y="598" width="16" height="64" rx="4" fill="#542f1c" opacity="0.5" />
+
+        <!-- Tầng 1 (dưới cùng - rộng nhất) -->
+        <path d="M 500 432 L 352 604 Q 388 616 426 606 Q 463 620 500 612 Q 537 620 574 606 Q 612 616 648 604 Z" fill="url(#pineTier1)" />
+        <!-- Viền tuyết phủ nhẹ trên chóp cành tầng 1 -->
+        <path d="M 356 602 Q 388 613 424 604 Q 463 616 500 609 Q 537 616 576 604 Q 612 613 644 602" fill="none" stroke="#eef6ff" stroke-width="4.5" stroke-linecap="round" opacity="0.65" />
+
+        <!-- Tầng 2 -->
+        <path d="M 500 356 L 374 522 Q 408 534 440 524 Q 470 536 500 528 Q 530 536 560 524 Q 592 534 626 522 Z" fill="url(#pineTier2)" />
+        <path d="M 378 520 Q 408 531 440 522 Q 470 533 500 526 Q 530 533 560 522 Q 592 531 622 520" fill="none" stroke="#eef6ff" stroke-width="4" stroke-linecap="round" opacity="0.6" />
+
+        <!-- Tầng 3 -->
+        <path d="M 500 286 L 398 442 Q 426 452 454 444 Q 478 454 500 448 Q 522 454 546 444 Q 574 452 602 442 Z" fill="url(#pineTier1)" />
+        <path d="M 402 440 Q 426 449 454 442 Q 478 451 500 445 Q 522 451 546 442 Q 574 449 598 440" fill="none" stroke="#eef6ff" stroke-width="3.6" stroke-linecap="round" opacity="0.58" />
+
+        <!-- Tầng 4 -->
+        <path d="M 500 226 L 422 364 Q 446 374 468 366 Q 484 374 500 370 Q 516 374 532 366 Q 554 374 578 364 Z" fill="url(#pineTier2)" />
+        <path d="M 426 362 Q 446 371 468 364 Q 484 371 500 368 Q 516 371 532 364 Q 554 371 574 362" fill="none" stroke="#eef6ff" stroke-width="3.2" stroke-linecap="round" opacity="0.55" />
+
+        <!-- Tầng 5 (đỉnh) -->
+        <path d="M 500 172 L 444 292 Q 466 300 484 295 Q 500 302 516 295 Q 534 300 556 292 Z" fill="url(#pineTier3)" />
+
+        <!-- Dây kim tuyến vàng lấp lánh uốn lượn qua các tầng -->
+        <g fill="none" stroke-linecap="round">
+          <path d="M 454 276 Q 498 300 546 282" stroke="#ffe57f" stroke-width="4.2" stroke-dasharray="1 7" />
+          <path d="M 454 276 Q 498 300 546 282" stroke="#f59e0b" stroke-width="2" opacity="0.7" />
+
+          <path d="M 428 346 Q 498 378 570 352" stroke="#fff0a6" stroke-width="4.6" stroke-dasharray="1 7.5" />
+          <path d="M 428 346 Q 498 378 570 352" stroke="#f59e0b" stroke-width="2.2" opacity="0.72" />
+
+          <path d="M 404 422 Q 498 462 594 428" stroke="#ffe57f" stroke-width="5" stroke-dasharray="1 8" />
+          <path d="M 404 422 Q 498 462 594 428" stroke="#f59e0b" stroke-width="2.4" opacity="0.72" />
+
+          <path d="M 380 500 Q 498 548 618 506" stroke="#fff0a6" stroke-width="5.2" stroke-dasharray="1 8.5" />
+          <path d="M 380 500 Q 498 548 618 506" stroke="#f59e0b" stroke-width="2.5" opacity="0.74" />
+
+          <path d="M 360 580 Q 498 628 638 584" stroke="#ffe57f" stroke-width="5.4" stroke-dasharray="1 8.5" />
+          <path d="M 360 580 Q 498 628 638 584" stroke="#f59e0b" stroke-width="2.5" opacity="0.74" />
+        </g>
+
+        <!-- Các quả châu bóng bẩy nhiều màu -->
+        <g id="tree-ornaments">
+          <!-- Quả châu tầng trên -->
+          <g transform="translate(476, 266)">
+            <circle r="7.5" fill="#e63946" />
+            <circle cx="-2.5" cy="-2.5" r="2.2" fill="#ffffff" opacity="0.72" />
+            <rect x="-2.2" y="-9.5" width="4.4" height="3" rx="1" fill="#ffd166" />
+          </g>
+          <g transform="translate(524, 274)">
+            <circle r="7.5" fill="#fbbf24" />
+            <circle cx="-2.5" cy="-2.5" r="2.2" fill="#ffffff" opacity="0.75" />
+            <rect x="-2.2" y="-9.5" width="4.4" height="3" rx="1" fill="#fff3b0" />
+          </g>
+
+          <!-- Quả châu tầng 4 -->
+          <g transform="translate(454, 340)">
+            <circle r="8.5" fill="#38bdf8" />
+            <circle cx="-2.8" cy="-2.8" r="2.5" fill="#ffffff" opacity="0.75" />
+            <rect x="-2.5" y="-10.5" width="5" height="3" rx="1" fill="#ffd166" />
+          </g>
+          <g transform="translate(505, 332)">
+            <circle r="8.5" fill="#f43f5e" />
+            <circle cx="-2.8" cy="-2.8" r="2.5" fill="#ffffff" opacity="0.72" />
+            <rect x="-2.5" y="-10.5" width="5" height="3" rx="1" fill="#ffd166" />
+          </g>
+          <g transform="translate(548, 348)">
+            <circle r="8" fill="#a855f7" />
+            <circle cx="-2.5" cy="-2.5" r="2.3" fill="#ffffff" opacity="0.72" />
+            <rect x="-2.4" y="-10" width="4.8" height="3" rx="1" fill="#ffd166" />
+          </g>
+
+          <!-- Quả châu tầng 3 -->
+          <g transform="translate(428, 418)">
+            <circle r="9" fill="#fbbf24" />
+            <circle cx="-3" cy="-3" r="2.7" fill="#ffffff" opacity="0.75" />
+            <rect x="-2.5" y="-11" width="5" height="3" rx="1" fill="#fff3b0" />
+          </g>
+          <g transform="translate(486, 412)">
+            <circle r="9.5" fill="#e63946" />
+            <circle cx="-3" cy="-3" r="2.8" fill="#ffffff" opacity="0.72" />
+            <rect x="-2.5" y="-11.5" width="5" height="3" rx="1" fill="#ffd166" />
+          </g>
+          <g transform="translate(544, 416)">
+            <circle r="9" fill="#2dd4bf" />
+            <circle cx="-3" cy="-3" r="2.6" fill="#ffffff" opacity="0.75" />
+            <rect x="-2.5" y="-11" width="5" height="3" rx="1" fill="#ffd166" />
+          </g>
+          <g transform="translate(578, 430)">
+            <circle r="8.5" fill="#f472b6" />
+            <circle cx="-2.6" cy="-2.6" r="2.4" fill="#ffffff" opacity="0.75" />
+            <rect x="-2.4" y="-10.5" width="4.8" height="3" rx="1" fill="#ffd166" />
+          </g>
+
+          <!-- Quả châu tầng 2 -->
+          <g transform="translate(404, 496)">
+            <circle r="9.5" fill="#f43f5e" />
+            <circle cx="-3" cy="-3" r="2.8" fill="#ffffff" opacity="0.72" />
+            <rect x="-2.6" y="-11.5" width="5.2" height="3.2" rx="1" fill="#ffd166" />
+          </g>
+          <g transform="translate(464, 494)">
+            <circle r="10" fill="#38bdf8" />
+            <circle cx="-3.2" cy="-3.2" r="2.9" fill="#ffffff" opacity="0.75" />
+            <rect x="-2.8" y="-12" width="5.6" height="3.2" rx="1" fill="#ffd166" />
+          </g>
+          <g transform="translate(534, 496)">
+            <circle r="10" fill="#fbbf24" />
+            <circle cx="-3.2" cy="-3.2" r="2.9" fill="#ffffff" opacity="0.75" />
+            <rect x="-2.8" y="-12" width="5.6" height="3.2" rx="1" fill="#fff3b0" />
+          </g>
+          <g transform="translate(596, 502)">
+            <circle r="9.5" fill="#e63946" />
+            <circle cx="-3" cy="-3" r="2.8" fill="#ffffff" opacity="0.72" />
+            <rect x="-2.6" y="-11.5" width="5.2" height="3.2" rx="1" fill="#ffd166" />
+          </g>
+
+          <!-- Quả châu tầng 1 -->
+          <g transform="translate(388, 574)">
+            <circle r="10" fill="#a855f7" />
+            <circle cx="-3.2" cy="-3.2" r="2.9" fill="#ffffff" opacity="0.72" />
+            <rect x="-2.8" y="-12" width="5.6" height="3.2" rx="1" fill="#ffd166" />
+          </g>
+          <g transform="translate(448, 574)">
+            <circle r="10.5" fill="#fbbf24" />
+            <circle cx="-3.2" cy="-3.2" r="3" fill="#ffffff" opacity="0.78" />
+            <rect x="-2.8" y="-12.5" width="5.6" height="3.2" rx="1" fill="#fff3b0" />
+          </g>
+          <g transform="translate(514, 576)">
+            <circle r="10.5" fill="#e63946" />
+            <circle cx="-3.2" cy="-3.2" r="3" fill="#ffffff" opacity="0.72" />
+            <rect x="-2.8" y="-12.5" width="5.6" height="3.2" rx="1" fill="#ffd166" />
+          </g>
+          <g transform="translate(572, 574)">
+            <circle r="10" fill="#38bdf8" />
+            <circle cx="-3.2" cy="-3.2" r="2.9" fill="#ffffff" opacity="0.75" />
+            <rect x="-2.8" y="-12" width="5.6" height="3.2" rx="1" fill="#ffd166" />
+          </g>
+          <g transform="translate(620, 582)">
+            <circle r="9.5" fill="#f472b6" />
+            <circle cx="-3" cy="-3" r="2.8" fill="#ffffff" opacity="0.75" />
+            <rect x="-2.6" y="-11.5" width="5.2" height="3.2" rx="1" fill="#ffd166" />
+          </g>
+        </g>
+
+        <!-- Nhóm bóng đèn nhiều màu chớp tắt (được tạo bằng JS để dễ đổi bảng màu) -->
+        <g id="tree-lights-layer"></g>
+
+        <!-- Ngôi sao vàng lớn trên đỉnh cây thông -->
+        <g class="tree-top-star" transform="translate(500, 166)">
+          <circle r="38" fill="url(#starHalo)" />
+          <polygon
+            points="0,-28 7.8,-9.5 27.5,-8.5 12.2,4.2 17.2,23.5 0,12.5 -17.2,23.5 -12.2,4.2 -27.5,-8.5 -7.8,-9.5"
+            fill="url(#starGold)"
+            stroke="#fffbe0"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+          <circle r="5.5" fill="#ffffff" opacity="0.72" />
+        </g>
+      </g>
+
+      <!-- =====================================================
+           LỚP 5: CÁC HỘP QUÀ DƯỚI GỐC CÂY (BẤM ĐỂ MỞ NẮP & PHÁO GIẤY)
+           ===================================================== -->
+      <g id="gifts-group" role="button" tabindex="0" aria-label="Hộp quà Giáng sinh - bấm để mở quà và nhận lời chúc">
+        <!-- Hộp quà xanh dương bên trái -->
+        <g transform="translate(414, 628)">
+          <ellipse cx="24" cy="44" rx="28" ry="6" fill="#9fb9e3" opacity="0.55" />
+          <rect x="0" y="10" width="48" height="34" rx="4" fill="url(#giftBlue)" />
+          <rect x="-3" y="4" width="54" height="10" rx="3" fill="#60a5fa" />
+          <rect x="20" y="4" width="8" height="40" fill="url(#ribbonGold)" />
+          <rect x="0" y="22" width="48" height="7" fill="url(#ribbonGold)" />
+          <path d="M 24 4 Q 14 -6 12 4 Q 18 7 24 4 Q 34 -6 36 4 Q 30 7 24 4 Z" fill="#fde047" />
+        </g>
+
+        <!-- Hộp quà xanh ngọc bên phải -->
+        <g transform="translate(546, 632)">
+          <ellipse cx="22" cy="40" rx="26" ry="6" fill="#9fb9e3" opacity="0.55" />
+          <rect x="0" y="8" width="44" height="32" rx="4" fill="url(#giftGreen)" />
+          <rect x="-3" y="3" width="50" height="9" rx="3" fill="#34d399" />
+          <rect x="18" y="3" width="8" height="37" fill="#fb7185" />
+          <rect x="0" y="19" width="44" height="6.5" fill="#fb7185" />
+          <path d="M 22 3 Q 13 -6 11 3 Q 17 6 22 3 Q 31 -6 33 3 Q 27 6 22 3 Z" fill="#fda4af" />
+        </g>
+
+        <!-- HỘP QUÀ CHÍNH MÀU ĐỎ NẮP MỞ Ở GIỮA -->
+        <g class="hero-gift" id="hero-gift">
+          <ellipse cx="502" cy="680" rx="42" ry="8" fill="#8ca8d9" opacity="0.6" />
+          <!-- Luồng ánh sáng vàng tỏa ra khi mở nắp -->
+          <polygon id="gift-inner-glow" points="470,636 534,636 566,560 438,560" fill="url(#giftMagicGlow)" />
+
+          <!-- Thân hộp quà -->
+          <rect x="466" y="636" width="72" height="44" rx="5" fill="url(#giftRed)" />
+          <!-- Dải ruy-băng vàng -->
+          <rect x="496" y="636" width="12" height="44" fill="url(#ribbonGold)" />
+          <rect x="466" y="654" width="72" height="9" fill="url(#ribbonGold)" />
+
+          <!-- Nắp hộp quà có thể bật mở mượt mà -->
+          <g id="hero-gift-lid">
+            <rect x="461" y="623" width="82" height="15" rx="4.5" fill="#f03e4d" stroke="#b91c1c" stroke-width="1" />
+            <rect x="496" y="623" width="12" height="15" fill="url(#ribbonGold)" />
+            <!-- Nơ vàng trên nắp -->
+            <path d="M 502 623 C 492 606, 474 610, 482 622 C 488 625, 496 624, 502 623 Z" fill="#fde047" stroke="#eab308" stroke-width="1.2" />
+            <path d="M 502 623 C 512 606, 530 610, 522 622 C 516 625, 508 624, 502 623 Z" fill="#fde047" stroke="#eab308" stroke-width="1.2" />
+            <circle cx="502" cy="622" r="4.5" fill="#facc15" />
+          </g>
+        </g>
+      </g>
+
+      <!-- =====================================================
+           LỚP 6: ÔNG GIÀ NOEL ĐỨNG CẠNH CÂY THÔNG, VẪY TAY
+           ===================================================== -->
+      <g class="santa-standing-body" aria-label="Ông già Noel đứng cạnh cây thông vẫy tay">
+        <!-- Bóng tuyết dưới chân -->
+        <ellipse cx="332" cy="669" rx="36" ry="8" fill="#9fb9e3" opacity="0.62" />
+
+        <!-- Đôi ủng đen -->
+        <rect x="307" y="646" width="21" height="20" rx="7" fill="#1e1e2b" />
+        <ellipse cx="313" cy="665" rx="13" ry="5.5" fill="#1e1e2b" />
+        <rect x="336" y="646" width="21" height="20" rx="7" fill="#1e1e2b" />
+        <ellipse cx="349" cy="665" rx="13" ry="5.5" fill="#1e1e2b" />
+
+        <!-- Tay phải giơ lên vẫy chào -->
+        <g class="santa-wave-arm">
+          <path d="M 356 578 Q 374 562 378 538" fill="none" stroke="#d62828" stroke-width="15" stroke-linecap="round" />
+          <!-- Viền lông trắng ở cổ tay -->
+          <ellipse cx="377" cy="542" rx="9" ry="5.5" fill="#ffffff" transform="rotate(14 377 542)" />
+          <!-- Găng tay đỏ ấm áp -->
+          <circle cx="380" cy="532" r="8.5" fill="#b91c1c" />
+          <circle cx="372" cy="534" r="4.2" fill="#b91c1c" />
+        </g>
+
+        <!-- Thân áo đỏ tròn trịa -->
+        <ellipse cx="332" cy="606" rx="37" ry="44" fill="url(#santaCoat)" />
+        <!-- Viền lông trắng dọc thân & gấu áo -->
+        <rect x="326" y="566" width="12" height="78" rx="6" fill="#ffffff" />
+        <rect x="293" y="637" width="78" height="13" rx="6.5" fill="#ffffff" />
+
+        <!-- Thắt lưng đen & khóa vàng -->
+        <path d="M 296 610 Q 332 618 368 610 L 367 621 Q 332 629 297 621 Z" fill="#1e1e2b" />
+        <rect x="323" y="611" width="18" height="14" rx="3" fill="none" stroke="#ffd166" stroke-width="3.2" />
+
+        <!-- Tay trái cầm cây kẹo gậy Giáng sinh -->
+        <path d="M 303 582 Q 285 596 291 612" fill="none" stroke="#c81e2b" stroke-width="14" stroke-linecap="round" />
+        <ellipse cx="292" cy="611" rx="8.5" ry="5.5" fill="#ffffff" transform="rotate(-18 292 611)" />
+        <!-- Kẹo gậy sọc đỏ trắng -->
+        <g transform="translate(278, 578) rotate(-14)">
+          <path d="M 10 42 L 10 12 A 8 8 0 0 0 -6 12" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" />
+          <path d="M 10 42 L 10 12 A 8 8 0 0 0 -6 12" fill="none" stroke="#e63946" stroke-width="5.5" stroke-dasharray="5 6" stroke-linecap="round" />
+        </g>
+        <circle cx="290" cy="616" r="7.5" fill="#b91c1c" />
+
+        <!-- Đầu & gương mặt phúc hậu -->
+        <circle cx="332" cy="542" r="22" fill="#ffd7ba" />
+        <!-- Hai tai -->
+        <circle cx="310" cy="542" r="5" fill="#f7c4a0" />
+        <circle cx="354" cy="542" r="5" fill="#f7c4a0" />
+        <!-- Đôi mắt cười vui vẻ -->
+        <path d="M 320 538 Q 324 533 328 538" fill="none" stroke="#222233" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M 336 538 Q 340 533 344 538" fill="none" stroke="#222233" stroke-width="2.6" stroke-linecap="round" />
+        <!-- Má ửng hồng -->
+        <circle cx="318" cy="545" r="4.5" fill="#ff8fa3" opacity="0.65" />
+        <circle cx="346" cy="545" r="4.5" fill="#ff8fa3" opacity="0.65" />
+        <!-- Bộ râu trắng bồng bềnh nhiều lớp -->
+        <path d="M 309 545 C 306 568, 317 586, 332 588 C 347 586, 358 568, 355 545 C 348 552, 340 551, 332 550 C 324 551, 316 552, 309 545 Z" fill="#ffffff" />
+        <!-- Ria mép cong đáng yêu -->
+        <path d="M 332 549 Q 322 545 316 552 Q 324 557 332 552 Q 340 557 348 552 Q 342 545 332 549 Z" fill="#f4f7ff" stroke="#e2e8f0" stroke-width="0.8" />
+        <!-- Miệng cười & mũi đỏ tròn -->
+        <path d="M 328 555 Q 332 560 336 555" fill="none" stroke="#c81e2b" stroke-width="2.2" stroke-linecap="round" />
+        <circle cx="332" cy="544" r="4.4" fill="#ff6b7a" />
+
+        <!-- Mũ ông già Noel -->
+        <path d="M 309 528 Q 324 494 352 512 Q 362 518 364 532 L 352 530 Q 348 522 332 522 Z" fill="#d62828" />
+        <rect x="307" y="521" width="50" height="11" rx="5.5" fill="#ffffff" />
+        <circle cx="364" cy="535" r="7" fill="#ffffff" />
+      </g>
+
+      <!-- =====================================================
+           LỚP 7: NGƯỜI TUYẾT DỄ THƯƠNG BÊN PHẢI CÂY THÔNG
+           ===================================================== -->
+      <g class="snowman-group" aria-label="Người tuyết dễ thương đội mũ và quàng khăn">
+        <!-- Bóng đổ dưới chân -->
+        <ellipse cx="672" cy="669" rx="36" ry="8" fill="#9fb9e3" opacity="0.6" />
+
+        <!-- Tay cành cây bên trái -->
+        <path d="M 642 612 L 616 592 M 625 599 L 618 586 M 624 598 L 612 599" fill="none" stroke="#6f4528" stroke-width="3.6" stroke-linecap="round" />
+        <!-- Tay cành cây bên phải giơ chào -->
+        <path d="M 702 612 L 728 586 M 720 594 L 724 581 M 720 594 L 733 593" fill="none" stroke="#6f4528" stroke-width="3.6" stroke-linecap="round" />
+
+        <!-- Thân dưới người tuyết -->
+        <circle cx="672" cy="632" r="37" fill="url(#snowBallGrad)" />
+        <!-- 3 chiếc cúc than -->
+        <circle cx="672" cy="614" r="3.4" fill="#232736" />
+        <circle cx="672" cy="628" r="3.4" fill="#232736" />
+        <circle cx="672" cy="642" r="3.4" fill="#232736" />
+
+        <!-- Đầu người tuyết -->
+        <circle cx="672" cy="574" r="25" fill="url(#snowBallGrad)" />
+
+        <!-- Khăn quàng cổ đỏ sọc vàng bay nhẹ -->
+        <g class="snowman-scarf-tail">
+          <path d="M 656 595 Q 644 612 646 628 L 659 626 Q 658 612 666 597 Z" fill="#d62828" />
+          <line x1="649" y1="612" x2="660" y2="611" stroke="#ffd166" stroke-width="3" />
+          <line x1="647" y1="621" x2="658" y2="620" stroke="#ffd166" stroke-width="3" />
+        </g>
+        <path d="M 648 591 Q 672 601 696 591 L 697 601 Q 672 610 647 601 Z" fill="#e63946" />
+        <path d="M 654 595 Q 672 603 690 595" fill="none" stroke="#ffd166" stroke-width="2.6" stroke-dasharray="6 6" />
+
+        <!-- Gương mặt người tuyết -->
+        <circle cx="662" cy="568" r="3.2" fill="#1e2230" />
+        <circle cx="663.2" cy="566.8" r="1" fill="#ffffff" />
+        <circle cx="682" cy="568" r="3.2" fill="#1e2230" />
+        <circle cx="683.2" cy="566.8" r="1" fill="#ffffff" />
+        <!-- Má hồng -->
+        <circle cx="656" cy="576" r="4" fill="#ff9ebb" opacity="0.7" />
+        <circle cx="688" cy="576" r="4" fill="#ff9ebb" opacity="0.7" />
+        <!-- Mũi cà rốt cam rõ nét -->
+        <polygon points="671,572 671,579 690,576.5" fill="#fb8500" />
+        <polygon points="671,572 671,575.5 688,576" fill="#ffb703" opacity="0.65" />
+        <!-- Nụ cười bằng các hạt than -->
+        <circle cx="663" cy="583" r="1.8" fill="#232736" />
+        <circle cx="667.5" cy="586" r="1.8" fill="#232736" />
+        <circle cx="672.5" cy="587" r="1.8" fill="#232736" />
+        <circle cx="677.5" cy="586" r="1.8" fill="#232736" />
+        <circle cx="682" cy="583" r="1.8" fill="#232736" />
+
+        <!-- Mũ chóp đen gắn lá nhựa ruồi -->
+        <g transform="translate(672, 550) rotate(8)">
+          <ellipse cx="0" cy="0" rx="26" ry="5.5" fill="#1f2433" />
+          <path d="M -16 0 L -14 -28 Q 0 -32 14 -28 L 16 0 Z" fill="#272d40" />
+          <path d="M -15.5 -6 L 15.5 -6 L 15.8 -1 L -15.8 -1 Z" fill="#d62828" />
+          <!-- Lá xanh & quả mọng đỏ trên mũ -->
+          <ellipse cx="10" cy="-6" rx="5.5" ry="2.5" fill="#1b9e4b" transform="rotate(-24 10 -6)" />
+          <ellipse cx="15" cy="-4" rx="5" ry="2.3" fill="#22c55e" transform="rotate(18 15 -4)" />
+          <circle cx="11.5" cy="-4" r="2.2" fill="#ef4444" />
+          <circle cx="14.5" cy="-5.8" r="2" fill="#ef4444" />
+        </g>
+      </g>
+    </svg>
+
+    <!-- Canvas tuyết rơi nhiều tầng kích thước & tốc độ -->
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+    <!-- Canvas pháo giấy khi mở quà & bụi sao lấp lánh -->
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- Gợi ý nhỏ cho người xem -->
+    <div class="hint-badge" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L14.4 9.2L22 12L14.4 14.8L12 22L9.6 14.8L2 12L9.6 9.2L12 2Z" fill="#ffe066" />
+      </svg>
+      <span>Chạm cây thông &amp; hộp quà nhé</span>
+    </div>
+
+    <!-- Nút bật/tắt nhạc Jingle Bells (Web Audio API) -->
+    <div class="controls-bar">
+      <button type="button" class="music-btn" id="music-toggle" aria-pressed="false">
+        <svg class="music-icon" id="music-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <span id="music-btn-label">Bật Jingle Bells</span>
+      </button>
+    </div>
+
+    <!-- Hộp thoại lời chúc Giáng sinh khi bấm vào hộp quà -->
+    <div class="wish-overlay" id="wish-overlay" role="dialog" aria-modal="true" aria-labelledby="wish-heading">
+      <div class="wish-card">
+        <!-- Hình trang trí lá nhựa ruồi & chuông vàng bằng SVG -->
+        <svg class="wish-ornament" viewBox="0 0 80 54" aria-hidden="true">
+          <path d="M 40 24 C 24 14, 14 22, 10 34 C 22 36, 32 34, 40 24 Z" fill="#1ea855" />
+          <path d="M 40 24 C 56 14, 66 22, 70 34 C 58 36, 48 34, 40 24 Z" fill="#168a44" />
+          <circle cx="40" cy="22" r="5.5" fill="#e63946" />
+          <circle cx="33" cy="27" r="4.8" fill="#ef4444" />
+          <circle cx="47" cy="27" r="4.8" fill="#dc2626" />
+          <circle cx="38.5" cy="20.5" r="1.5" fill="#ffd6dc" />
+          <polygon points="40,2 42,8 48,8 43,11.5 45,17.5 40,14 35,17.5 37,11.5 32,8 38,8" fill="#ffe066" />
+        </svg>
+        <h2 class="wish-heading" id="wish-heading">Giáng Sinh An Lành</h2>
+        <p class="wish-message">Chúc Bao Chau một mùa Giáng sinh an lành, ấm áp và thật nhiều niềm vui!</p>
+        <button type="button" class="wish-close-btn" id="wish-close-btn">Cảm ơn thật nhiều</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. TIÊU ĐỀ "Merry Christmas Bao Chau" HIỆN DẦN TỪNG CHỮ
+         ========================================================= */
+      function initAnimatedTitle() {
+        const titleEl = document.getElementById('animated-title');
+        const fullText = 'Merry Christmas Bao Chau';
+        const words = fullText.split(' ');
+        let charIndex = 0;
+
+        words.forEach((word) => {
+          const wordSpan = document.createElement('span');
+          wordSpan.className = 'title-word';
+
+          Array.from(word).forEach((ch) => {
+            const charSpan = document.createElement('span');
+            charSpan.className = 'title-char';
+            charSpan.textContent = ch;
+            const revealDelay = (charIndex * 0.068 + 0.15).toFixed(2);
+            const pulseDelay = (charIndex * 0.12 + 0.9).toFixed(2);
+            charSpan.style.animationDelay = `${revealDelay}s, ${pulseDelay}s`;
+            wordSpan.appendChild(charSpan);
+            charIndex++;
+          });
+
+          titleEl.appendChild(wordSpan);
+        });
+      }
+
+      /* =========================================================
+         2. BẦU TRỜI: MẶT TRĂNG & CÁC NGÔI SAO NHẤP NHÁY (SVG)
+         ========================================================= */
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      function createSvgEl(tag, attrs) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const key in attrs) {
+          el.setAttribute(key, attrs[key]);
+        }
+        return el;
+      }
+
+      function renderSkyLayer() {
+        const skySvg = document.getElementById('sky-layer');
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        skySvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        skySvg.innerHTML = '';
+
+        // Định nghĩa gradient mặt trăng
+        const defs = createSvgEl('defs', {});
+        const moonGlowGrad = createSvgEl('radialGradient', { id: 'moonHaloGrad', cx: '50%', cy: '50%', r: '50%' });
+        moonGlowGrad.appendChild(createSvgEl('stop', { offset: '0%', 'stop-color': '#fff5bf', 'stop-opacity': '0.55' }));
+        moonGlowGrad.appendChild(createSvgEl('stop', { offset: '45%', 'stop-color': '#ffd97d', 'stop-opacity': '0.18' }));
+        moonGlowGrad.appendChild(createSvgEl('stop', { offset: '100%', 'stop-color': '#ffd97d', 'stop-opacity': '0' }));
+        defs.appendChild(moonGlowGrad);
+
+        const moonSurface = createSvgEl('radialGradient', { id: 'moonSurfaceGrad', cx: '35%', cy: '35%', r: '68%' });
+        moonSurface.appendChild(createSvgEl('stop', { offset: '0%', 'stop-color': '#fffdf0' }));
+        moonSurface.appendChild(createSvgEl('stop', { offset: '65%', 'stop-color': '#ffeb99' }));
+        moonSurface.appendChild(createSvgEl('stop', { offset: '100%', 'stop-color': '#f3c65f' }));
+        defs.appendChild(moonSurface);
+        skySvg.appendChild(defs);
+
+        // Vẽ các ngôi sao nhấp nháy phủ đều phần bầu trời
+        const starCount = w < 600 ? 55 : 95;
+        const skyLimitY = h * 0.68;
+
+        for (let i = 0; i < starCount; i++) {
+          const sx = Math.random() * w;
+          const sy = Math.random() * skyLimitY;
+          const dur = (2.0 + Math.random() * 3.4).toFixed(2) + 's';
+          const delay = (Math.random() * 4).toFixed(2) + 's';
+
+          if (i % 7 === 0) {
+            // Sao 4 cánh lung linh
+            const size = 3.5 + Math.random() * 4.5;
+            const pathData = `M ${sx} ${sy - size} Q ${sx} ${sy} ${sx + size} ${sy} Q ${sx} ${sy} ${sx} ${sy + size} Q ${sx} ${sy} ${sx - size} ${sy} Q ${sx} ${sy} ${sx} ${sy - size} Z`;
+            const star4 = createSvgEl('path', {
+              d: pathData,
+              fill: i % 14 === 0 ? '#ffe896' : '#ffffff',
+              class: 'twinkle-star',
+              style: `--dur:${dur}; --delay:${delay};`
+            });
+            skySvg.appendChild(star4);
+          } else {
+            const r = 0.8 + Math.random() * 1.9;
+            const dot = createSvgEl('circle', {
+              cx: sx.toFixed(1),
+              cy: sy.toFixed(1),
+              r: r.toFixed(2),
+              fill: i % 5 === 0 ? '#ffe599' : '#e8f1ff',
+              class: 'twinkle-star',
+              style: `--dur:${dur}; --delay:${delay};`
+            });
+            skySvg.appendChild(dot);
+          }
+        }
+
+        // Mặt trăng tròn ấm áp ở góc trên bên phải (không đụng tiêu đề)
+        const titleRect = document.getElementById('title-header').getBoundingClientRect();
+        const moonRadius = Math.max(24, Math.min(44, w * 0.045));
+        const moonX = w < 640 ? w - moonRadius - 22 : w * 0.86;
+        const moonY = w < 640 ? Math.max(titleRect.bottom + moonRadius + 16, h * 0.19) : Math.max(76, h * 0.14);
+
+        const moonGroup = createSvgEl('g', {});
+        moonGroup.appendChild(createSvgEl('circle', {
+          cx: moonX,
+          cy: moonY,
+          r: moonRadius * 2.7,
+          fill: 'url(#moonHaloGrad)',
+          class: 'moon-glow'
+        }));
+        moonGroup.appendChild(createSvgEl('circle', {
+          cx: moonX,
+          cy: moonY,
+          r: moonRadius,
+          fill: 'url(#moonSurfaceGrad)'
+        }));
+        // Hố trăng nhẹ tạo nét hoạt hình dễ thương
+        moonGroup.appendChild(createSvgEl('circle', {
+          cx: moonX - moonRadius * 0.28,
+          cy: moonY - moonRadius * 0.18,
+          r: moonRadius * 0.2,
+          fill: '#e6b84c',
+          opacity: '0.28'
+        }));
+        moonGroup.appendChild(createSvgEl('circle', {
+          cx: moonX + moonRadius * 0.24,
+          cy: moonY + moonRadius * 0.22,
+          r: moonRadius * 0.14,
+          fill: '#e6b84c',
+          opacity: '0.24'
+        }));
+        moonGroup.appendChild(createSvgEl('circle', {
+          cx: moonX + moonRadius * 0.12,
+          cy: moonY - moonRadius * 0.34,
+          r: moonRadius * 0.09,
+          fill: '#e6b84c',
+          opacity: '0.22'
+        }));
+        skySvg.appendChild(moonGroup);
+      }
+
+      /* =========================================================
+         3. CĂN CHỈNH VIEWBOX LÀNG TUYẾT ĐỂ ĐẸP TRÊN MỌI MÀN HÌNH
+            VÀ TIÊU ĐỀ KHÔNG BAO GIỜ BỊ CÂY THÔNG CHE
+         ========================================================= */
+      function updateVillageFraming() {
+        const villageSvg = document.getElementById('village-svg');
+        const titleEl = document.getElementById('title-header');
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const titleBottom = titleEl.getBoundingClientRect().bottom || 74;
+
+        // Vùng an toàn phía trên để tiêu đề & xe tuần lộc không bị cây thông chạm vào
+        const safeTopPx = titleBottom + Math.max(26, h * 0.045);
+        const availH = Math.max(180, h - safeTopPx);
+
+        // Chiều cao phần trọng tâm (từ đỉnh sao y=138 đến chân tuyết y=715)
+        const heroHeightUnits = 577;
+        const scaleY = availH / heroHeightUnits;
+
+        // Độ rộng tối thiểu cần thấy: điện thoại thấy 2 nhà chính + Santa + cây thông + người tuyết; máy tính thấy cả 4 nhà
+        const minVisibleWidth = w < 520 ? 645 : (w < 820 ? 840 : 1020);
+        const scaleX = w / minVisibleWidth;
+
+        const scale = Math.min(scaleY, scaleX);
+        const vbW = w / scale;
+        const vbH = h / scale;
+        const vbX = 500 - vbW / 2;
+        const vbY = 716 - vbH;
+
+        villageSvg.setAttribute('viewBox', `${vbX.toFixed(1)} ${vbY.toFixed(1)} ${vbW.toFixed(1)} ${vbH.toFixed(1)}`);
+      }
+
+      /* =========================================================
+         4. ĐÈN CÂY THÔNG NHIỀU MÀU & ĐỔI MÀU KHI BẤM VÀO CÂY THÔNG
+         ========================================================= */
+      const LIGHT_THEMES = [
+        {
+          name: 'Đèn Lễ Hội Cổ Điển',
+          colors: ['#ff3b5c', '#ffd700', '#38bdf8', '#4ade80', '#f472b6', '#fb923c']
+        },
+        {
+          name: 'Đèn Vàng Kim Ấm Áp',
+          colors: ['#fff4b8', '#ffd700', '#ffb703', '#ffe885', '#f59e0b', '#fffbe6']
+        },
+        {
+          name: 'Đèn Kẹo Ngọt Giáng Sinh',
+          colors: ['#ff2e55', '#ffffff', '#ff7aa2', '#ff4d6d', '#ffe5ec', '#ffd166']
+        },
+        {
+          name: 'Đèn Bắc Cực Quang',
+          colors: ['#22d3ee', '#34d399', '#a78bfa', '#60a5fa', '#2dd4bf', '#e879f9']
+        },
+        {
+          name: 'Đèn Cầu Vồng Rực Rỡ',
+          colors: ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#c084fc']
+        }
+      ];
+
+      const BULB_COORDS = [
+        [496, 224], [472, 248], [520, 250], [454, 282], [500, 288], [542, 282],
+        [442, 326], [482, 318], [524, 322], [560, 332], [430, 360], [496, 366], [568, 360],
+        [416, 404], [462, 402], [516, 406], [566, 408], [592, 434],
+        [406, 444], [454, 448], [508, 450], [556, 446],
+        [392, 488], [438, 488], [494, 492], [554, 490], [606, 492],
+        [376, 536], [428, 538], [486, 540], [544, 538], [600, 540],
+        [366, 588], [424, 592], [482, 594], [542, 592], [600, 590], [634, 592]
+      ];
+
+      let currentThemeIndex = 0;
+      const bulbRefs = [];
+      let toastTimer = null;
+
+      function initTreeLights() {
+        const lightsLayer = document.getElementById('tree-lights-layer');
+        lightsLayer.innerHTML = '';
+        bulbRefs.length = 0;
+
+        BULB_COORDS.forEach(([x, y], idx) => {
+          const dur = (1.1 + (idx % 5) * 0.28).toFixed(2) + 's';
+          const delay = ((idx % 7) * 0.22).toFixed(2) + 's';
+
+          const halo = createSvgEl('circle', {
+            cx: x,
+            cy: y,
+            r: 9.5,
+            class: 'tree-bulb-halo',
+            style: `--blink-dur:${dur}; --blink-delay:${delay};`
+          });
+
+          const bulb = createSvgEl('circle', {
+            cx: x,
+            cy: y,
+            r: 4.1,
+            class: 'tree-bulb',
+            style: `--blink-dur:${dur}; --blink-delay:${delay};`
+          });
+
+          lightsLayer.appendChild(halo);
+          lightsLayer.appendChild(bulb);
+          bulbRefs.push({ halo, bulb });
+        });
+
+        applyLightTheme(0, false);
+      }
+
+      function applyLightTheme(themeIndex, showToastFlag) {
+        const theme = LIGHT_THEMES[themeIndex];
+        bulbRefs.forEach(({ halo, bulb }, idx) => {
+          const color = theme.colors[idx % theme.colors.length];
+          bulb.setAttribute('fill', color);
+          halo.setAttribute('fill', color);
+        });
+
+        if (showToastFlag) {
+          const toast = document.getElementById('light-toast');
+          toast.textContent = theme.name;
+          toast.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            toast.classList.remove('show');
+          }, 1700);
+        }
+      }
+
+      function initTreeInteraction() {
+        const treeGroup = document.getElementById('christmas-tree-group');
+
+        function handleTreeClick() {
+          currentThemeIndex = (currentThemeIndex + 1) % LIGHT_THEMES.length;
+          applyLightTheme(currentThemeIndex, true);
+
+          // Nhún nhẹ cây thông
+          treeGroup.classList.remove('tree-pop');
+          void treeGroup.offsetWidth;
+          treeGroup.classList.add('tree-pop');
+
+          // Bắn sao lấp lánh quanh cây thông
+          const rect = treeGroup.getBoundingClientRect();
+          const cx = rect.left + rect.width * 0.5;
+          const cy = rect.top + rect.height * 0.48;
+          spawnTreeSparkles(cx, cy, LIGHT_THEMES[currentThemeIndex].colors);
+        }
+
+        treeGroup.addEventListener('click', handleTreeClick);
+        treeGroup.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleTreeClick();
+          }
+        });
+      }
+
+      /* =========================================================
+         5. TƯƠNG TÁC HỘP QUÀ: MỞ NẮP, PHÁO GIẤY & HIỆN LỜI CHÚC
+         ========================================================= */
+      function initGiftInteraction() {
+        const giftsGroup = document.getElementById('gifts-group');
+        const heroGift = document.getElementById('hero-gift');
+        const overlay = document.getElementById('wish-overlay');
+        const closeBtn = document.getElementById('wish-close-btn');
+
+        function openGift() {
+          heroGift.classList.add('is-open');
+
+          // Lấy tọa độ thực của hộp quà trên màn hình để pháo giấy bay đúng từ bên trong hộp ra
+          const rect = heroGift.getBoundingClientRect();
+          const originX = rect.left + rect.width * 0.5;
+          const originY = rect.top + rect.height * 0.28;
+          spawnConfettiBurst(originX, originY);
+
+          // Hiện thẻ lời chúc sau 360ms để kịp nhìn nắp hộp mở và pháo giấy tung bay
+          setTimeout(() => {
+            overlay.classList.add('visible');
+          }, 360);
+        }
+
+        function closeWish() {
+          overlay.classList.remove('visible');
+          setTimeout(() => {
+            heroGift.classList.remove('is-open');
+          }, 260);
+        }
+
+        giftsGroup.addEventListener('click', openGift);
+        giftsGroup.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openGift();
+          }
+        });
+
+        closeBtn.addEventListener('click', closeWish);
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) {
+            closeWish();
+          }
+        });
+      }
+
+      /* =========================================================
+         6. CANVAS TUYẾT RƠI (NHIỀU KÍCH THƯỚC, TỐC ĐỘ, LẮC THEO GIÓ)
+         ========================================================= */
+      const snowCanvas = document.getElementById('snow-canvas');
+      const snowCtx = snowCanvas.getContext('2d');
+      let snowflakes = [];
+      let snowW = 0;
+      let snowH = 0;
+
+      function setupSnowCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        snowW = window.innerWidth;
+        snowH = window.innerHeight;
+        snowCanvas.width = Math.floor(snowW * dpr);
+        snowCanvas.height = Math.floor(snowH * dpr);
+        snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const targetCount = snowW < 600 ? 75 : 135;
+        snowflakes = [];
+        for (let i = 0; i < targetCount; i++) {
+          snowflakes.push(createFlake(true));
+        }
+      }
+
+      function createFlake(randomY) {
+        // 3 lớp chiều sâu: xa (nhỏ, chậm), giữa, gần (lớn, sáng)
+        const depth = Math.random();
+        const radius = depth < 0.5 ? (1.1 + Math.random() * 1.4) : (depth < 0.85 ? (2.2 + Math.random() * 1.8) : (3.6 + Math.random() * 2.0));
+        return {
+          x: Math.random() * snowW,
+          y: randomY ? Math.random() * snowH : -10 - Math.random() * 30,
+          r: radius,
+          vy: 18 + radius * 13 + Math.random() * 14,
+          swayAmp: 14 + Math.random() * 28,
+          swayFreq: 0.6 + Math.random() * 1.1,
+          phase: Math.random() * Math.PI * 2,
+          opacity: 0.35 + (radius / 5.6) * 0.62
+        };
+      }
+
+      function updateAndDrawSnow(dt, elapsedSec) {
+        snowCtx.clearRect(0, 0, snowW, snowH);
+        // Cơn gió nhẹ đổi chiều mềm mại theo thời gian
+        const globalWind = Math.sin(elapsedSec * 0.32) * 14;
+
+        for (let i = 0; i < snowflakes.length; i++) {
+          const f = snowflakes[i];
+          f.y += f.vy * dt;
+          f.x += (Math.sin(elapsedSec * f.swayFreq + f.phase) * f.swayAmp + globalWind) * dt;
+
+          if (f.y > snowH + 12) {
+            snowflakes[i] = createFlake(false);
+            continue;
+          }
+          if (f.x > snowW + 14) f.x = -12;
+          if (f.x < -14) f.x = snowW + 12;
+
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(244, 249, 255, ${f.opacity.toFixed(2)})`;
+          snowCtx.fill();
+        }
+      }
+
+      /* =========================================================
+         7. CANVAS HIỆU ỨNG: PHÁO GIẤY, BỤI SAO XE TUẦN LỘC & CÂY THÔNG
+         ========================================================= */
+      const fxCanvas = document.getElementById('fx-canvas');
+      const fxCtx = fxCanvas.getContext('2d');
+      let fxW = 0;
+      let fxH = 0;
+      const fxParticles = [];
+
+      function setupFxCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fxW = window.innerWidth;
+        fxH = window.innerHeight;
+        fxCanvas.width = Math.floor(fxW * dpr);
+        fxCanvas.height = Math.floor(fxH * dpr);
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function spawnConfettiBurst(originX, originY) {
+        const colors = ['#ff3b5c', '#ffd700', '#38bdf8', '#34d399', '#f472b6', '#ffffff', '#fb923c', '#c084fc'];
+        const count = fxW < 600 ? 95 : 135;
+
+        for (let i = 0; i < count; i++) {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.75;
+          const speed = 220 + Math.random() * 440;
+          fxParticles.push({
+            kind: 'confetti',
+            x: originX + (Math.random() - 0.5) * 26,
+            y: originY + (Math.random() - 0.5) * 10,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 60,
+            w: 5 + Math.random() * 6,
+            h: 4 + Math.random() * 5,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 11,
+            tiltPhase: Math.random() * Math.PI * 2,
+            color: colors[i % colors.length],
+            life: 2.2 + Math.random() * 1.4,
+            maxLife: 3.6
+          });
+        }
+      }
+
+      function spawnTreeSparkles(cx, cy, colors) {
+        for (let i = 0; i < 36; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 45 + Math.random() * 135;
+          fxParticles.push({
+            kind: 'spark',
+            x: cx + (Math.random() - 0.5) * 90,
+            y: cy + (Math.random() - 0.5) * 120,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 25,
+            size: 2.8 + Math.random() * 4.2,
+            color: colors[i % colors.length],
+            life: 0.75 + Math.random() * 0.55,
+            maxLife: 1.3
+          });
+        }
+      }
+
+      function spawnSleighTrail(x, y) {
+        if (Math.random() > 0.55) return;
+        fxParticles.push({
+          kind: 'spark',
+          x: x + (Math.random() - 0.5) * 10,
+          y: y + (Math.random() - 0.5) * 10,
+          vx: -18 - Math.random() * 26,
+          vy: 8 + Math.random() * 20,
+          size: 1.8 + Math.random() * 3.0,
+          color: Math.random() > 0.35 ? '#ffe57f' : '#ffffff',
+          life: 0.7 + Math.random() * 0.55,
+          maxLife: 1.25
+        });
+      }
+
+      function updateAndDrawFx(dt) {
+        fxCtx.clearRect(0, 0, fxW, fxH);
+
+        for (let i = fxParticles.length - 1; i >= 0; i--) {
+          const p = fxParticles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            fxParticles.splice(i, 1);
+            continue;
+          }
+
+          if (p.kind === 'confetti') {
+            p.vy += 460 * dt; // Trọng lực rơi tự nhiên
+            p.vx *= Math.pow(0.985, dt * 60);
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot += p.vRot * dt;
+            p.tiltPhase += 8 * dt;
+
+            const alpha = Math.min(1, p.life / 0.7);
+            fxCtx.save();
+            fxCtx.translate(p.x, p.y);
+            fxCtx.rotate(p.rot);
+            fxCtx.scale(1, Math.cos(p.tiltPhase));
+            fxCtx.globalAlpha = alpha;
+            fxCtx.fillStyle = p.color;
+            fxCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            fxCtx.restore();
+          } else {
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vx *= Math.pow(0.96, dt * 60);
+            const alpha = Math.max(0, p.life / p.maxLife);
+
+            fxCtx.save();
+            fxCtx.translate(p.x, p.y);
+            fxCtx.globalAlpha = alpha;
+            fxCtx.fillStyle = p.color;
+            // Vẽ hạt sao 4 cánh
+            const s = p.size;
+            fxCtx.beginPath();
+            fxCtx.moveTo(0, -s);
+            fxCtx.quadraticCurveTo(0, 0, s, 0);
+            fxCtx.quadraticCurveTo(0, 0, 0, s);
+            fxCtx.quadraticCurveTo(0, 0, -s, 0);
+            fxCtx.quadraticCurveTo(0, 0, 0, -s);
+            fxCtx.fill();
+            fxCtx.restore();
+          }
+        }
+      }
+
+      /* =========================================================
+         8. ÔNG GIÀ NOEL & XE TUẦN LỘC BAY THEO ĐƯỜNG CONG LẶP LẠI
+         ========================================================= */
+      const sleighEl = document.getElementById('flying-sleigh-wrapper');
+      let sleighCycle = 0;
+
+      function updateFlyingSleigh(dt) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const titleBottom = document.getElementById('title-header').getBoundingClientRect().bottom || 74;
+
+        // Chu kỳ bay 13.5 giây (bay qua mượt mà rồi nghỉ 1.5s trước khi bay lượt tiếp)
+        const totalCycle = 14.5;
+        const activeDuration = 12.6;
+        sleighCycle = (sleighCycle + dt) % totalCycle;
+
+        if (sleighCycle > activeDuration) {
+          sleighEl.style.opacity = '0';
+          return;
+        }
+
+        sleighEl.style.opacity = '1';
+        const t = sleighCycle / activeDuration;
+
+        // Quy mô xe trượt tuyết vừa vặn cho cả điện thoại và máy tính
+        const scale = Math.max(0.56, Math.min(1.02, w / 1080));
+        const halfW = 140 * scale;
+
+        // Đường cong Bezier bậc 2 bay mềm mại từ trái sang phải dưới tiêu đề
+        const p0x = -halfW - 70;
+        const p0y = Math.min(h * 0.36, titleBottom + 135);
+        const p1x = w * 0.5;
+        const p1y = Math.max(titleBottom + 16, h * 0.13);
+        const p2x = w + halfW + 70;
+        const p2y = Math.min(h * 0.32, titleBottom + 108);
+
+        const inv = 1 - t;
+        const x = inv * inv * p0x + 2 * inv * t * p1x + t * t * p2x;
+        const y = inv * inv * p0y + 2 * inv * t * p1y + t * t * p2y + Math.sin(t * Math.PI * 6) * 4;
+
+        // Tính đạo hàm tiếp tuyến để xe nghiêng tự nhiên theo độ cong quỹ đạo
+        const dx = 2 * inv * (p1x - p0x) + 2 * t * (p2x - p1x);
+        const dy = 2 * inv * (p1y - p0y) + 2 * t * (p2y - p1y);
+        const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+
+        sleighEl.style.transform = `translate3d(${(x - 140).toFixed(1)}px, ${(y - 56).toFixed(1)}px, 0) rotate(${angleDeg.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+
+        // Rắc bụi sao vàng lấp lánh phía sau đuôi xe trượt tuyết
+        if (x > -40 && x < w + 40) {
+          const rad = (angleDeg * Math.PI) / 180;
+          const tailX = x - Math.cos(rad) * 110 * scale;
+          const tailY = y - Math.sin(rad) * 110 * scale + 14 * scale;
+          spawnSleighTrail(tailX, tailY);
+        }
+      }
+
+      /* =========================================================
+         9. NHẠC "JINGLE BELLS" BẰNG WEB AUDIO API (CHỈ PHÁT KHI BẤM)
+         ========================================================= */
+      const NOTE_FREQ = {
+        G2: 98.00, A2: 110.00, B2: 123.47,
+        C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+        C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+        C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
+      };
+
+      // Bản phối hoàn chỉnh: Điệp khúc + Lời 1 Jingle Bells [nốt giai điệu, trường độ (phách), nốt bass]
+      const JINGLE_BELLS_SCORE = [
+        // Điệp khúc: Jingle bells, jingle bells, jingle all the way!
+        ['E5', 1, 'C3'], ['E5', 1, null], ['E5', 2, 'G3'],
+        ['E5', 1, 'C3'], ['E5', 1, null], ['E5', 2, 'G3'],
+        ['E5', 1, 'C3'], ['G5', 1, null], ['C5', 1.5, 'E3'], ['D5', 0.5, null],
+        ['E5', 4, 'C3'],
+        // Oh what fun it is to ride in a one-horse open sleigh!
+        ['F5', 1, 'F3'], ['F5', 1, null], ['F5', 1.5, 'C3'], ['F5', 0.5, null],
+        ['F5', 1, 'C3'], ['E5', 1, null], ['E5', 1, 'G3'], ['E5', 0.5, null], ['E5', 0.5, null],
+        ['E5', 1, 'D3'], ['D5', 1, null], ['D5', 1, 'A2'], ['E5', 1, null],
+        ['D5', 2, 'G2'], ['G5', 2, 'G3'],
+        // Jingle bells, jingle bells, jingle all the way!
+        ['E5', 1, 'C3'], ['E5', 1, null], ['E5', 2, 'G3'],
+        ['E5', 1, 'C3'], ['E5', 1, null], ['E5', 2, 'G3'],
+        ['E5', 1, 'C3'], ['G5', 1, null], ['C5', 1.5, 'E3'], ['D5', 0.5, null],
+        ['E5', 4, 'C3'],
+        // Oh what fun it is to ride in a one-horse open sleigh!
+        ['F5', 1, 'F3'], ['F5', 1, null], ['F5', 1.5, 'C3'], ['F5', 0.5, null],
+        ['F5', 1, 'C3'], ['E5', 1, null], ['E5', 1, 'G3'], ['E5', 0.5, null], ['E5', 0.5, null],
+        ['G5', 1, 'G2'], ['G5', 1, null], ['F5', 1, 'B2'], ['D5', 1, null],
+        ['C5', 4, 'C3'],
+
+        // Đoạn lời: Dashing through the snow...
+        ['G4', 1, 'C3'], ['E5', 1, null], ['D5', 1, 'G3'], ['C5', 1, null],
+        ['G4', 3, 'C3'], ['G4', 0.5, null], ['G4', 0.5, null],
+        ['G4', 1, 'C3'], ['E5', 1, null], ['D5', 1, 'G3'], ['C5', 1, null],
+        ['A4', 4, 'F3'],
+        ['A4', 1, 'F3'], ['F5', 1, null], ['E5', 1, 'D3'], ['D5', 1, null],
+        ['B4', 4, 'G2'],
+        ['G5', 1, 'G3'], ['G5', 1, null], ['F5', 1, 'D3'], ['D5', 1, null],
+        ['E5', 4, 'C3'],
+        ['G4', 1, 'C3'], ['E5', 1, null], ['D5', 1, 'G3'], ['C5', 1, null],
+        ['G4', 4, 'C3'],
+        ['G4', 1, 'C3'], ['E5', 1, null], ['D5', 1, 'G3'], ['C5', 1, null],
+        ['A4', 3, 'F3'], ['A4', 1, null],
+        ['A4', 1, 'F3'], ['F5', 1, null], ['E5', 1, 'D3'], ['D5', 1, null],
+        ['G5', 1, 'G2'], ['G5', 1, null], ['G5', 1, 'B2'], ['G5', 1, null],
+        ['A5', 1, 'G2'], ['G5', 1, null], ['F5', 1, 'B2'], ['D5', 1, null],
+        ['C5', 3, 'C3'], [null, 1, null]
+      ];
+
+      class JingleBellsPlayer {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.noiseBuffer = null;
+          this.isPlaying = false;
+          this.noteIndex = 0;
+          this.timerId = null;
+          this.beatDuration = 0.27; // Nhịp vui tươi ~222 đơn vị nửa phách / ~111 BPM
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = 0.36;
+            this.masterGain.connect(this.ctx.destination);
+
+            // Tạo buffer tiếng nhiễu trắng mềm để giả lập tiếng chuông lục lạc
+            const bufLen = Math.floor(this.ctx.sampleRate * 0.08);
+            this.noiseBuffer = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+            const data = this.noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufLen; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.3));
+            }
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        }
+
+        playBellNote(freq, startTime, duration) {
+          if (!this.ctx || !freq) return;
+          // Âm sắc hộp nhạc chuông Giáng sinh (Triangle + hài âm Sine thanh thoát)
+          const oscMain = this.ctx.createOscillator();
+          const oscHarm = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const harmGain = this.ctx.createGain();
+
+          oscMain.type = 'triangle';
+          oscMain.frequency.setValueAtTime(freq, startTime);
+
+          oscHarm.type = 'sine';
+          oscHarm.frequency.setValueAtTime(freq * 2, startTime);
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.linearRampToValueAtTime(0.5, startTime + 0.014);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + Math.max(duration * 1.15, 0.35));
+
+          harmGain.gain.setValueAtTime(0.0001, startTime);
+          harmGain.gain.linearRampToValueAtTime(0.14, startTime + 0.01);
+          harmGain.gain.exponentialRampToValueAtTime(0.001, startTime + Math.min(duration * 0.8, 0.45));
+
+          oscMain.connect(gain);
+          oscHarm.connect(harmGain);
+          harmGain.connect(gain);
+          gain.connect(this.masterGain);
+
+          const stopAt = startTime + Math.max(duration * 1.25, 0.45);
+          oscMain.start(startTime);
+          oscHarm.start(startTime);
+          oscMain.stop(stopAt);
+          oscHarm.stop(stopAt);
+        }
+
+        playBassNote(freq, startTime, duration) {
+          if (!this.ctx || !freq) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, startTime);
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.linearRampToValueAtTime(0.26, startTime + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + Math.max(duration * 1.6, 0.6));
+
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+
+          osc.start(startTime);
+          osc.stop(startTime + Math.max(duration * 1.7, 0.65));
+        }
+
+        playSleighJingle(startTime) {
+          if (!this.ctx || !this.noiseBuffer) return;
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(6200, startTime);
+          filter.Q.setValueAtTime(5.5, startTime);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.11, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.075);
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.masterGain);
+          src.start(startTime);
+        }
+
+        scheduleNext() {
+          if (!this.isPlaying) return;
+
+          const [melodyKey, beats, bassKey] = JINGLE_BELLS_SCORE[this.noteIndex];
+          const durSec = beats * this.beatDuration;
+          const now = this.ctx.currentTime + 0.03;
+
+          if (melodyKey && NOTE_FREQ[melodyKey]) {
+            this.playBellNote(NOTE_FREQ[melodyKey], now, durSec);
+          }
+          if (bassKey && NOTE_FREQ[bassKey]) {
+            this.playBassNote(NOTE_FREQ[bassKey], now, durSec * 1.4);
+            this.playSleighJingle(now);
+          }
+
+          this.noteIndex = (this.noteIndex + 1) % JINGLE_BELLS_SCORE.length;
+          this.timerId = setTimeout(() => this.scheduleNext(), durSec * 1000);
+        }
+
+        start() {
+          try {
+            this.ensureContext();
+            if (this.isPlaying) return;
+            this.isPlaying = true;
+            this.noteIndex = 0;
+            this.scheduleNext();
+          } catch (err) {
+            console.error('Không thể khởi tạo âm thanh:', err);
+          }
+        }
+
+        stop() {
+          this.isPlaying = false;
+          if (this.timerId) {
+            clearTimeout(this.timerId);
+            this.timerId = null;
+          }
+        }
+
+        toggle() {
+          if (this.isPlaying) {
+            this.stop();
+          } else {
+            this.start();
+          }
+          return this.isPlaying;
+        }
+      }
+
+      function initMusicControl() {
+        const player = new JingleBellsPlayer();
+        const btn = document.getElementById('music-toggle');
+        const label = document.getElementById('music-btn-label');
+
+        btn.addEventListener('click', () => {
+          const playing = player.toggle();
+          btn.classList.toggle('playing', playing);
+          btn.setAttribute('aria-pressed', String(playing));
+          label.textContent = playing ? 'Tắt Jingle Bells' : 'Bật Jingle Bells';
+        });
+      }
+
+      /* =========================================================
+         10. VÒNG LẶP CHUYỂN ĐỘNG MƯỢT & KHỞI CHẠY
+         ========================================================= */
+      let lastTime = 0;
+
+      function mainLoop(timestamp) {
+        if (!lastTime) lastTime = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+        lastTime = timestamp;
+        const elapsedSec = timestamp / 1000;
+
+        updateAndDrawSnow(dt, elapsedSec);
+        updateFlyingSleigh(dt);
+        updateAndDrawFx(dt);
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      function handleResize() {
+        renderSkyLayer();
+        updateVillageFraming();
+        setupSnowCanvas();
+        setupFxCanvas();
+      }
+
+      window.addEventListener('load', () => {
+        initAnimatedTitle();
+        initTreeLights();
+        initTreeInteraction();
+        initGiftInteraction();
+        initMusicControl();
+
+        handleResize();
+        // Căn chỉnh lại sau khi Google Font tải xong để đo chiều cao tiêu đề chính xác
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => {
+            renderSkyLayer();
+            updateVillageFraming();
+          });
+        }
+
+        requestAnimationFrame(mainLoop);
+      });
+
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(handleResize, 90);
+      });
+    })();
+  </script>
+</body>
+</html>
